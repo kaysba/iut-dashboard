@@ -13,6 +13,7 @@ DEFAULTS = {
     "ADE_ICAL_URL": "",
     "MAIL_ADRESSE": "",
     "THEME": "system",
+    "CALENDAR_KEY": "",   # clé du lien d'export .ics (créée par la page, jamais écrite à la main)
     # Options avancées (config-exemple.py)
     "MOODLE_URL": "https://lms.univ-cotedazur.fr/2026",
     "MOODLE_TOKEN": "",
@@ -54,4 +55,4 @@ DEFAULTS = {
 
 
 # Options qui ne figurent pas dans config-exemple.py (réglées dans la page).
-PAGE_SEULEMENT = ("PRENOM", "UNICA_LOGIN", "ADE_ICAL_URL", "MAIL_ADRESSE", "THEME")
+PAGE_SEULEMENT = ("PRENOM", "UNICA_LOGIN", "ADE_ICAL_URL", "MAIL_ADRESSE", "THEME", "CALENDAR_KEY")

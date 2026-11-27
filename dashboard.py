@@ -12,6 +12,7 @@ import json
 import mimetypes
 import os
 import re
+import secrets
 import shutil
 import sys
 import threading
@@ -26,7 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 if sys.version_info < (3, 8):
     sys.exit("Python 3.8 ou plus récent est nécessaire : https://www.python.org/downloads/")
 
-from sources import common, demo, settings  # noqa: E402
+from sources import calendrier, common, demo, settings  # noqa: E402
 from sources.ade import ADE, MSG_CONSULTATION, MSG_PAS_EDT, NOT_SET as ADE_NOT_SET  # noqa: E402
 from sources.common import (UA, Session, SourceError, TTLCache, delete_secret, load_secret,  # noqa: E402
                             parse_multipart, save_secret)
@@ -184,6 +185,8 @@ CACHE_OF = {"ADE_ICAL_URL": ("ade:",), "CACHE_PLANNING": ("ade:",), "COURS_MASQU
 
 
 def api_settings(payload):
+    if "CALENDAR_KEY" in payload:   # la clé du .ics n'est créée que par le serveur (/api/calendar/key)
+        raise settings.ReglageInvalide("Réglage inconnu : CALENDAR_KEY.")
     noms = settings.enregistrer(payload)
     prefixes = tuple(p for n in noms for p in CACHE_OF.get(n, ()))
     if prefixes:
@@ -213,6 +216,43 @@ def api_settings_ade(payload):
     settings.enregistrer({"ADE_ICAL_URL": url})
     cache.clear("ade:")
     return {"ok": True, "count": count, "ade": settings.masquer_lien(url)}
+
+
+# ── Export calendrier (.ics) ────────────────────────────────
+CALENDAR_PATH = "/api/calendar.ics"
+
+
+def _calendar_link():
+    key = opt("CALENDAR_KEY")
+    return f"{CALENDAR_PATH}?k={key}" if key else ""
+
+
+def api_calendar_key(payload):
+    """Crée la clé du lien .ics si elle n'existe pas ; {"nouvelle": true} la remplace (l'ancien lien ne marche plus)."""
+    if payload.get("nouvelle") is True or not opt("CALENDAR_KEY"):
+        settings.enregistrer({"CALENDAR_KEY": secrets.token_urlsafe(24)})   # 24 octets -> 32 caractères
+    return {"ok": True, "lien": _calendar_link()}
+
+
+def calendar_key_ok(k):
+    key = opt("CALENDAR_KEY")
+    return bool(key) and isinstance(k, str) and secrets.compare_digest(k.encode(), key.encode())
+
+
+def calendar_ics():
+    """Texte du .ics : DS des 60 prochains jours et devoirs non rendus. Une source en erreur lève SourceError :
+    l'agenda abonné garde alors sa version précédente au lieu d'effacer les événements."""
+    today = dt.date.today()
+    end = today + dt.timedelta(days=calendrier.JOURS)
+    if DEMO:
+        return calendrier.calendrier(demo.events(today, end), demo.assignments())
+    events = []
+    if opt("ADE_ICAL_URL"):
+        events = cache.get(f"ade:{today}:{end}", opt("CACHE_PLANNING"), lambda: ade.events(today, end))
+    if not logged_in():
+        raise SourceError("Connecte-toi au dashboard pour exporter les devoirs.")
+    devoirs = cache.get("assign", opt("CACHE_MOODLE"), moodle.assignments)
+    return calendrier.calendrier(events, devoirs)
 
 
 HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
@@ -269,6 +309,7 @@ def _settings_publics():
         "portActuel": PORT_ACTUEL[0],
         "origine": {n: _origine(n) for n in ("ADE_ICAL_URL", "MAIL_ADRESSE", "MATIERES", "COURS_MASQUES", "PORT")},
         "configPy": settings.config_actuelle() is not None,
+        "calendrier": _calendar_link(),
     }
 
 
@@ -391,6 +432,7 @@ POST_ROUTES = {
     "/api/settings": api_settings,
     "/api/settings/ade": api_settings_ade,
     "/api/reset": api_reset,
+    "/api/calendar/key": api_calendar_key,
 }
 
 ROUTES = {
@@ -448,6 +490,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urllib.parse.urlsplit(self.path)
         q = urllib.parse.parse_qs(url.query)
         force = q.get("refresh", ["0"])[0] == "1"
+        if url.path == CALENDAR_PATH:   # lu par un agenda, sans session : la clé suffit
+            return self._calendar(q)
         depot_get = re.fullmatch(r"/api/assignments/(\d+)/depot", url.path)
         if (url.path in ROUTES or depot_get or url.path in ("/api/file", "/api/notes/pdf")) and not logged_in():
             return self._json({"error": "Connecte-toi d'abord.", "code": "login_required"}, 401)
@@ -562,6 +606,24 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(result)
         except Exception as e:  # noqa: BLE001
             return self._error(e)
+
+    def _calendar(self, q):
+        if not calendar_key_ok(q.get("k", [""])[0]):
+            return self.send_error(404)
+        try:
+            body = calendar_ics().encode("utf-8")
+        except Exception as e:  # noqa: BLE001
+            if not isinstance(e, SourceError):
+                traceback.print_exc()
+            return self.send_error(503, "Calendrier indisponible")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/calendar; charset=utf-8")
+        mode = "attachment" if q.get("download", [""])[0] == "1" else "inline"
+        self.send_header("Content-Disposition", f'{mode}; filename="iut-dashboard.ics"')
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def _notes_pdf(self, sid):
         if DEMO:

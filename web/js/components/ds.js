@@ -5,6 +5,7 @@ import { resources } from "../core/api.js";
 import { subjectOf, subjTag } from "../core/subjects.js";
 
 // Un créneau est un DS si son titre contient « DS » (avec numéro éventuel) comme mot entier : pas ADS, DSI, Deds.
+// Même règle côté Python (sources/ds.py, pour l'export .ics) : tests/test_calendar.py vérifie qu'elles restent identiques.
 export const DS_RE = /(^|[\s\-–(])DS\d*(?=$|[\s\-–:)])/i;
 export const isDS = (titre) => DS_RE.test(String(titre || ""));
 

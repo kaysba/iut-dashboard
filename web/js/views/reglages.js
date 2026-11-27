@@ -36,6 +36,22 @@ export async function viewSettings() {
       <div id="ade-box" hidden></div>
     </section>
 
+    <section class="panel set-sec" aria-labelledby="set-cal"><h2 id="set-cal">Calendrier</h2>
+      <p class="set-help">Tes DS des 60 prochains jours et les dates limites des devoirs non rendus, avec un rappel la veille à 18 h et 2 h avant.
+        Le fichier ne contient que le titre, la date, la salle et le lien Moodle du devoir.</p>
+      <p class="set-help cal-warn"><b>Le dashboard ne tourne que sur ton ordinateur.</b> Un agenda en ligne (Google Agenda, iCloud) ne peut donc pas s'abonner au lien : il ne peut pas joindre ton ordinateur.</p>
+      <div class="set-row top"><span class="set-label">Fichier .ics</span>
+        <span class="set-val col"><span><button class="btn" type="button" id="cal-download">Télécharger le .ics</button></span>
+        <span class="set-help">À importer une fois dans l'agenda de ton téléphone ou dans Google Agenda. Il ne se met pas à jour tout seul : retélécharge-le quand tu veux.</span></span></div>
+      <div class="set-row top"><span class="set-label">Lien d'abonnement</span>
+        <span class="set-val col">${s.calendrier
+          ? `<span class="cal-link"><input class="inp mono" id="cal-url" readonly spellcheck="false" value="${esc(location.origin + s.calendrier)}" aria-label="Lien d'abonnement"><button class="btn" type="button" id="cal-copy">Copier</button></span>`
+          : '<span><button class="btn" type="button" id="cal-create">Créer le lien</button></span>'}
+        <span class="set-help">Marche seulement avec un agenda installé sur cet ordinateur (Thunderbird, Outlook de bureau), et seulement quand le dashboard est lancé.
+          Garde ce lien pour toi : il donne accès à tes DS et devoirs sans mot de passe.</span>
+        ${s.calendrier ? '<span><button class="btn" type="button" id="cal-new">Nouvelle clé</button></span>' : ""}</span></div>
+    </section>
+
     <section class="panel set-sec" aria-labelledby="set-mail"><h2 id="set-mail">Mails</h2>
       <div class="set-row"><label class="set-label" for="set-mail-input">Adresse</label>
         <span class="set-val"><input class="inp" id="set-mail-input" type="email" spellcheck="false" autocomplete="email"
@@ -92,6 +108,38 @@ export async function viewSettings() {
     box.innerHTML = adeForm();
     bindAdeForm(box, (r) => { toast(`Enregistré : ${coursCount(r.count).toLowerCase()}`); setTimeout(viewSettings, 1200); });
     $("#ade-url", box).focus();
+  });
+
+  // Calendrier : la clé du lien est créée au premier usage, et remplacée par « Nouvelle clé ».
+  const calLink = async (nouvelle = false) => {
+    if (s.calendrier && !nouvelle) return s.calendrier;
+    const r = await postJSON("/api/calendar/key", { nouvelle });
+    await refreshMe();
+    return r.lien;
+  };
+  $("#cal-download").addEventListener("click", async () => {
+    try {
+      const lien = await calLink();
+      const a = Object.assign(document.createElement("a"), { href: `${lien}&download=1`, download: "iut-dashboard.ics" });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (!s.calendrier) viewSettings();
+    } catch (e) { fail(e); }
+  });
+  $("#cal-create")?.addEventListener("click", () => calLink().then(viewSettings).catch(fail));
+  $("#cal-copy")?.addEventListener("click", async () => {
+    const inp = $("#cal-url");
+    try { await navigator.clipboard.writeText(inp.value); toast("Lien copié"); } catch { inp.select(); toast("Sélectionné : copie-le avec Ctrl+C"); }
+  });
+  $("#cal-new")?.addEventListener("click", async () => {
+    const ok = await confirmModal({
+      title: "Créer une nouvelle clé ?",
+      text: "L'ancien lien ne marchera plus : un agenda abonné avec lui ne recevra plus de mises à jour. Les fichiers .ics déjà importés ne changent pas.",
+      ok: "Nouvelle clé",
+    });
+    if (!ok) return;
+    try { await calLink(true); toast("Nouvelle clé créée : l'ancien lien ne marche plus"); viewSettings(); } catch (e) { fail(e); }
   });
 
   // Mails

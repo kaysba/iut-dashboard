@@ -6,7 +6,8 @@ Ordre de priorité pour chaque option :
   3. les valeurs par défaut (sources/defaults.py).
 
 settings.json ne contient que des réglages (lien ADE, adresse mail, couleurs, cours masqués, thème,
-préférences avancées) : jamais de mot de passe ni de jeton de connexion. Chaque valeur est validée
+préférences avancées, clé du lien .ics) : jamais de mot de passe ni de jeton de connexion. La clé du .ics
+ne donne accès qu'aux DS et dates limites, en lecture. Chaque valeur est validée
 avant d'être enregistrée ; une clé inconnue est refusée.
 """
 import copy
@@ -235,6 +236,15 @@ def _mots(nom, v):
     return [m for m in (_texte(nom, x, 120) for x in v) if m]
 
 
+CLE_CALENDRIER = re.compile(r"[A-Za-z0-9_-]{32}")
+
+
+def _cle_calendrier(nom, v):
+    if not isinstance(v, str) or not CLE_CALENDRIER.fullmatch(v):
+        raise ReglageInvalide(f"{nom} : clé invalide.")
+    return v
+
+
 def _theme(nom, v):
     if v not in ("system", "light", "dark"):
         raise ReglageInvalide(f"{nom} : system, light ou dark attendu.")
@@ -248,6 +258,7 @@ VALIDATEURS = {
     "COULEURS_SECOURS": _couleurs,
     "COURS_MASQUES": _mots,
     "THEME": _theme,
+    "CALENDAR_KEY": _cle_calendrier,
     "PORT": _entier(1024, 65535, "Le port doit être un nombre entre 1024 et 65535."),
     "CACHE_PLANNING": _entier(0, 86400),
     "CACHE_MOODLE": _entier(0, 86400),

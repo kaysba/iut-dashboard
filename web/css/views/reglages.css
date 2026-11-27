@@ -19,6 +19,9 @@
 .muted { color: var(--muted); }
 .state { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.cal-warn { padding: 10px 12px; border-radius: 8px; background: var(--paper); color: var(--ink-2); }
+.cal-link { display: flex; gap: 8px; min-width: 0; }
+.cal-link .inp { flex: 1; min-width: 0; max-width: none; }
 #ade-box, #mail-box { padding: 14px 0 4px; border-top: 1px solid var(--line-2); }
 
 .subj-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 14px; }
