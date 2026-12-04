@@ -10,7 +10,7 @@ D'où la direction : une grille suisse, une seule famille de caractères qui por
 
 ## Palette
 
-Huit jetons de base. Tous les autres jetons en dérivent ou n'ont qu'un usage (danger, rangs, aurora, types de cours du planning).
+Huit jetons de base. Tous les autres jetons en dérivent ou n'ont qu'un usage (danger, rangs, aurora).
 
 | Jeton | Rôle | Clair | Sombre |
 |---|---|---|---|
@@ -91,7 +91,7 @@ Chiffres : la moyenne générale et les moyennes d'UE sont le moment typographiq
   filet d'1 px à droite du menu, même fond que la page
 ```
 
-### Page Notes (phase 2)
+### Page Notes 
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -120,7 +120,7 @@ Deux valeurs, les contrôles plus petits que les panneaux :
 - `--r-sm` 6 px : boutons, champs, pastilles de rang, éléments de la frise, survol des lignes.
 - `--r-lg` 12 px : carte Notes, modales.
 
-Les barres d'UE n'ont pas de rayon (traits nets de 4 px), les points sont des cercles. `--r-md` reste comme alias de `--r-sm` le temps que les autres vues soient reprises.
+Les barres d'UE n'ont pas de rayon (traits nets de 4 px), les points sont des cercles.
 
 ## Mouvement
 
@@ -136,7 +136,7 @@ Les barres d'UE n'ont pas de rayon (traits nets de 4 px), les points sont des ce
 
 ## Aurora
 
-Un halo flou fait de trois dégradés radiaux (bleu, violet, orange), à 9 % d'opacité en clair et 16 % en sombre, placé derrière l'en-tête de l'accueil. Il apparaîtra aussi derrière l'écran de connexion et l'assistant de premier lancement (phase 2), et nulle part ailleurs.
+Un halo flou fait de trois dégradés radiaux (bleu, violet, orange), à 9 % d'opacité en clair et 16 % en sombre, placé derrière l'en-tête de l'accueil. Il est aussi derrière l'écran de connexion et l'assistant de premier lancement, et nulle part ailleurs.
 
 ## Principes : ce que j'enlève et pourquoi
 
@@ -154,7 +154,7 @@ Un halo flou fait de trois dégradés radiaux (bleu, violet, orange), à 9 % d'o
 | Le bandeau « Mode démo » sur fond orange | Ce n'est pas une urgence : texte gris. |
 | Les rayons de 14, 10, 9, 8, 7, 5 et 20 px | Deux valeurs avec une hiérarchie. |
 | Les ombres sous les éléments ordinaires | Seules les modales et les menus flottent. |
-| Les capitales espacées (« NOUVEAU », titres du dépôt) | Tic de page générée. Les titres en casse normale portent la hiérarchie (phase 2). |
+| Les capitales espacées (« NOUVEAU », titres du dépôt) | Tic de page générée. Les titres en casse normale portent la hiérarchie. |
 | Le gras 700 | Trois graisses suffisent ; la hiérarchie vient de la taille. |
 
 ## Relecture avec frontend-design
@@ -207,7 +207,31 @@ Calcul WCAG 2.1 sur les valeurs de `tokens.css`. Seuils : 4,5:1 pour le texte, 3
 
 Corrections faites pendant la mesure : `--select` clair éclairci (le texte gris y tombait à 4,39:1), et la ligne « maintenant » tracée en `--orange-ink` plutôt qu'en `--orange` (2,39:1 sur le fond clair).
 
-## Où en est l'application
+## Toutes les pages
 
-- Phase 1 (fait) : jetons, menu latéral, accueil. Les composants partagés (frise, lignes de devoir et de DS, mails, rangs, modale) suivent déjà le système, donc Devoirs, Planning (vue jour) et Mails en profitent en partie.
-- Phase 2 : toutes les autres vues, le panneau de dépôt, l'aurora de la connexion et de l'assistant, la suppression des couleurs codées en dur dans les CSS de vues.
+- `.panel` n'est plus un cadre : un filet en tête. La seule surface en relief est la carte Notes (accueil, et la demande de mot de passe des notes), plus les modales.
+- Onglets et filtres : du texte, l'élément choisi sur un fond léger.
+- CM, TD, TP : texte gris. Types de fichiers : l'extension en minuscules, en gris, sans pastille de couleur.
+- Planning : cours sur fond de surface avec un point de matière ; les cours passés sont transparents et gris (sans opacité, pour garder le contraste).
+- Dépôt : l'écran de vérification reste un bandeau rouge plein. Le ⚠ des signaux est une icône SVG.
+- Mouvement : fondu de 150 ms au changement de vue ou d'onglet (seulement sur une action), ouverture de modale, apparition du résultat d'un envoi.
+- Aucune couleur codée en dur hors de `tokens.css`.
+
+## Audit web-design-guidelines
+
+Corrigé : icônes décoratives en `aria-hidden`, `theme-color` qui suit le thème, `touch-action`, `-webkit-tap-highlight-color`, `overscroll-behavior` des modales, `translate="no"` sur la marque, `autocomplete` et `spellcheck` des champs de réglages et de collage, `text-wrap: balance` des titres, longues listes en `content-visibility`, focus visible partout (plus de `outline: 0` sans remplacement), focus jamais caché par la barre du bas sur mobile.
+
+Volontairement ignoré :
+
+| Règle | Pourquoi |
+|---|---|
+| Lien d'évitement vers le contenu | Ajouterait un texte, ce que la refonte s'interdit. À faire à part. |
+| Confirmation avant « Retirer » un fichier du brouillon ou « Déconnecter » Outlook | Changement de comportement. |
+| Onglets et filtres dans l'URL | Changement de comportement. |
+| Alerte avant de quitter avec des saisies non enregistrées | Changement de comportement (la simulation n'est pas enregistrée, c'est dit à l'écran). |
+| `type="url"` sur le champ de collage Outlook | La validation du navigateur changerait le comportement ; `inputmode="url"` seulement. |
+| Spinner dans les boutons d'envoi | Les textes d'attente et la barre de progression existent déjà. |
+| `tabular-nums` sur les colonnes de notes | Élargit la virgule dans Schibsted Grotesk (voir Typographie). |
+| `Intl.NumberFormat` | Refactorisation sans effet visible. |
+| Animer seulement `transform` pour la barre de progression | La largeur est écrite par le JS du dépôt ; coût négligeable. |
+| Guillemets courbes, Title Case, « & » | Règles d'anglais ; les textes sont en français et ne changent pas. |

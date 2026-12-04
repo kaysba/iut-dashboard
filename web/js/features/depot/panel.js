@@ -98,7 +98,7 @@ function renderReview(st) {
       <ul class="dp-review">${items.length ? items.map((it, i) => `<li data-i="${i}"><div class="dp-row"><div class="dp-fi"><span class="dp-name">${esc(it.name)}</span>
         <span class="dp-meta">${fmtSize(it.size)} · ${esc(typeLabel(it.name))}${it.modified ? ` · modifié le ${esc(fmtWhen(it.modified))}` : ""}</span></div>
         <button class="btn" type="button" data-act="preview" data-i="${i}">Aperçu</button></div>
-        <ul class="dp-flags" id="fl-${i}">${flags(a, it).map((f) => `<li>${esc(f)}</li>`).join("")}</ul><div class="dp-zip" id="zip-${i}" hidden></div></li>`).join("")
+        <ul class="dp-flags" id="fl-${i}">${flags(a, it).map((f) => `<li>${ICON.warn}<span>${esc(f)}</span></li>`).join("")}</ul><div class="dp-zip" id="zip-${i}" hidden></div></li>`).join("")
         : '<li class="dp-meta">Aucun fichier : ce dépôt serait vide.</li>'}</ul>
       <div class="dp-checks">
         <label class="dp-check"><input type="checkbox" id="dp-verif"${st.verifie ? " checked" : ""}> <span>J'ai vérifié les fichiers que je rends.</span></label>

@@ -41,6 +41,7 @@
   --skel: #F7F8FB;
   --border-hover: #C2CBD8;
   --dot-idle: #A7B0BD;
+  --veil: rgba(15, 30, 51, .45);   /* fond derrière les modales */
   --shadow-pop: 0 18px 48px rgba(15, 30, 51, .22), 0 2px 6px rgba(15, 30, 51, .08);   /* modales et menus seulement */
 
   /* Rangs : podium calme (fond teinté, texte foncé), puis bleu */
@@ -53,18 +54,9 @@
 
   color-scheme: light;
 
-  /* Types de cours (planning) */
-  --cm: #1B5FD6;   --cm-bg: #E8EFFB;
-  --td: #0B8A7E;   --td-bg: #E1F3F1;
-  --tp: #5A4FCF;   --tp-bg: #ECEBFB;
-  --exam: #E26F07; --exam-bg: #FFF0E2;
-  --proj: #2D6A8F; --proj-bg: #E4EEF4;
-  --other: #66758B; --other-bg: #EEF1F5;
-
   /* Rayons : deux valeurs, les contrôles plus petits que les panneaux */
   --r-lg: 12px;               /* panneaux : carte Notes, modales */
   --r-sm: 6px;                /* contrôles : boutons, champs, pastilles */
-  --r-md: var(--r-sm);        /* ancien nom, gardé pour les vues pas encore refaites */
 
   /* Typographie : une famille, sept tailles, trois graisses (400, 500, 600) */
   --font: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -87,13 +79,11 @@
   --green: #52C490; --green-tint: #123223;
   --on-ink: #0D1219; --on-accent: #0D1219; --on-orange: #2B1500;
   --err-bg: #2D1A19; --err-line: #5A2B28; --err-ink: #F4B1AB;
-  --skel: #263143; --border-hover: #3C4B63; --dot-idle: #4C5868;
+  --skel: #263143; --border-hover: #3C4B63; --dot-idle: #4C5868; --veil: rgba(3, 6, 10, .65);
   --shadow-pop: 0 18px 48px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
   --rank1-bg: #3A3014; --rank1-ink: #F2D27A;
   --rank2-bg: #2A313C; --rank2-ink: #D3DAE4;
   --rank3-bg: #3A2618; --rank3-ink: #E8B38C;
   --aurora-o: .16;
-  --cm: #7FA9F7; --cm-bg: #1B2C4B; --td: #3FC4B6; --td-bg: #11302D; --tp: #A29BF0; --tp-bg: #272447;
-  --exam: #FFA04D; --exam-bg: #3A2512; --proj: #6FB5DB; --proj-bg: #152C3B; --other: #9AA7BB; --other-bg: #1F2937;
   color-scheme: dark;
 }

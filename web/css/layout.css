@@ -52,7 +52,7 @@
 
 /* ── En-têtes de page ───────────────────────────────────── */
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s6); margin-bottom: var(--s6); flex-wrap: wrap; }
-.head h1 { margin: 0; font-size: var(--fs-2xl); line-height: 1.15; font-weight: 600; letter-spacing: -0.022em; }
+.head h1 { margin: 0; text-wrap: balance; font-size: var(--fs-2xl); line-height: 1.15; font-weight: 600; letter-spacing: -0.022em; }
 .head p { margin: 6px 0 0; color: var(--muted); }
 .head .next { color: var(--ink-2); }
 .head .next strong { color: var(--ink); font-weight: 600; }
@@ -61,7 +61,7 @@
 .h2 a, .linkish { color: var(--blue); font-weight: 500; font-size: 14px; }
 .h2 a:hover, .linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.toolbar { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
 .nav .only-mobile { display: none; }
 
 @media (max-width: 760px) {
@@ -79,5 +79,24 @@
 
 /* ── Écrans sans barre latérale (connexion, assistant) ──── */
 .locked .side { display: none; }
-.locked .app { grid-template-columns: 1fr; }
-.locked .main { max-width: none; padding: 0 20px; }
+.locked .app { grid-template-columns: 1fr; background: none; }
+.locked .main { position: relative; isolation: isolate; max-width: none; padding: 0 20px; min-height: 100vh; }
+
+/* Aurora : un halo flou derrière « Bonjour… », la connexion et l'assistant, nulle part ailleurs.
+   Dérive lente (40 s, transform seulement) ; fixe avec prefers-reduced-motion (base.css). */
+.home-grid::before, .locked .main::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  width: 720px; height: 380px;
+  background:
+    radial-gradient(closest-side at 30% 55%, var(--aurora-a), transparent),
+    radial-gradient(closest-side at 62% 40%, var(--aurora-b), transparent),
+    radial-gradient(closest-side at 82% 62%, var(--aurora-c), transparent);
+  opacity: var(--aurora-o); filter: blur(48px);
+  animation: aurora 40s ease-in-out infinite alternate;
+}
+.home-grid::before { top: -160px; left: -140px; }
+.locked .main::before { top: 0; left: calc(50% - 360px); }
+@keyframes aurora {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(60px, 18px, 0) rotate(6deg); }
+}

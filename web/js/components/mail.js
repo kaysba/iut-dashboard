@@ -52,7 +52,7 @@ export function mailConnect({ bare = false } = {}) {
     </ol>
     <form id="mail-form">
       <button class="btn primary" type="button" id="mail-login">Ouvrir la connexion Microsoft</button>
-      <input name="url" placeholder="Colle ici l'adresse copiée (https://localhost/?code=…)" aria-label="Adresse copiée" autocomplete="off">
+      <input name="url" placeholder="Colle ici l'adresse copiée (https://localhost/?code=…)" aria-label="Adresse copiée" autocomplete="off" spellcheck="false" inputmode="url">
       <button class="btn" type="submit">Valider</button>
     </form></div>`;
 }

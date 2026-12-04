@@ -62,7 +62,12 @@ $("#refresh").addEventListener("click", async () => {
   }
 });
 
-window.addEventListener("hashchange", () => { route(); main.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); });
+// Transition courte, seulement en réponse à une action : changement de vue ou d'onglet (jamais au rafraîchissement).
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const swap = () => { if (!calm.matches) main.animate?.([{ opacity: .35 }, { opacity: 1 }], { duration: 150, easing: "ease-out" }); };
+main.addEventListener("click", (e) => { if (e.target.closest(".seg [data-v], .seg [data-mode], .seg [data-group], .chip, .course")) swap(); });
+
+window.addEventListener("hashchange", () => { route(); main.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); swap(); });
 
 // Rafraîchit l'affichage chaque minute (ligne « maintenant », comptes à rebours).
 setInterval(() => {
