@@ -18,7 +18,7 @@ export async function viewHome() {
       ${me.demo ? '<span class="demo-banner">Mode démo : données fictives</span>' : ""}
     </header>
     <section class="day" id="day"><div class="day-top"><h2>Ta journée</h2><span></span></div>${skel(2)}</section>
-    <aside class="panel notes-col" aria-label="Notes"><div class="notes-card" id="home-notes">${skel(5)}</div></aside>
+    <aside class="notes-col" aria-label="Notes"><div class="panel notes-card" id="home-notes">${skel(5)}</div></aside>
     <div class="cols">
       <div class="stack">
         <section><div class="h2"><h2>À rendre</h2><a href="#/devoirs">Tous les devoirs</a></div><div id="home-due">${skel(4)}</div></section>
@@ -28,7 +28,10 @@ export async function viewHome() {
     </div></div>`;
   renderNotesCard();
 
+  // Les réponses peuvent arriver après qu'on a quitté l'accueil : on n'écrit que si la page est encore là.
+  const here = (sel) => main.querySelector(sel);
   planning(today, addDays(today, 7)).then((evs) => {
+    if (!here("#day")) return;
     const now = new Date();
     const todays = evs.filter((e) => sameDay(e.s, today));
     const next = evs.find((e) => e.e > now);
@@ -47,25 +50,28 @@ export async function viewHome() {
       ? `${todays.length} créneau${todays.length > 1 ? "x" : ""}, fin à ${hm(end)}` : ""}</span></div>
       ${todays.length ? strip(todays, today) + `<div class="day-list">${slots(todays)}</div>`
         : `<div class="day-empty">Pas de cours aujourd'hui.${next ? ` Prochain : ${esc(next.title)}, ${relDay(next.s)} à ${hm(next.s)}.` : ""}</div>`}`;
-  }).catch((e) => { $("#day").innerHTML = errorBox(e, "Emploi du temps"); });
+  }).catch((e) => { const b = here("#day"); if (b) b.innerHTML = errorBox(e, "Emploi du temps"); });
 
   planning(today, addDays(today, 60)).then(renderDS)
-    .catch((e) => { $("#home-ds").innerHTML = errorBox(e, "Emploi du temps"); });
+    .catch((e) => { const b = here("#home-ds"); if (b) b.innerHTML = errorBox(e, "Emploi du temps"); });
 
   assignments().then((list) => {
+    if (!here("#home-due")) return;
     const now = Date.now() / 1000;
     const todo = list.filter((a) => a.status !== "rendu" && a.due && a.due > now - 7 * 86400)
       .sort((a, b) => a.due - b.due).slice(0, 3);
     $("#home-due").innerHTML = todo.length ? `<div class="due-list">${todo.map(dueRow).join("")}</div>`
       : '<div class="empty">Rien à rendre pour le moment.</div>';
-  }).catch((e) => { $("#home-due").innerHTML = errorBox(e, "Moodle"); });
+  }).catch((e) => { const b = here("#home-due"); if (b) b.innerHTML = errorBox(e, "Moodle"); });
 
   mailsData().then((m) => {
     state.webmail = m.webmail;
+    if (!here("#home-mail")) return;
     $("#home-mail").innerHTML = m.messages.length ? `<div class="mail-list">${m.messages.slice(0, 6).map(mailRow).join("")}</div>`
       : '<div class="empty">Boîte de réception vide.</div>';
   }).catch((e) => {
-    const box = $("#home-mail");
+    const box = here("#home-mail");
+    if (!box) return;
     box.innerHTML = e.code === "mail_not_connected"
       ? `<div class="empty">Outlook n'est pas encore connecté. <a class="linkish" href="#/mails">Connecter ma boîte</a></div>`
       : errorBox(e, "Outlook");
