@@ -133,6 +133,17 @@ export function restantes(ue, r, sim = null) {
   return out;
 }
 
+// Plus rien à venir dans l'UE : chaque module qui y compte a au moins une évaluation, et toutes ont une note ou un état.
+// Un module encore vide ne permet pas de conclure : ses évaluations ne sont simplement pas publiées.
+export function aucuneAVenir(ue, r) {
+  const modules = parCode(r);
+  const comptent = ue.modules.filter((um) => um.coef);
+  return comptent.length > 0 && comptent.every((um) => {
+    const evs = (modules[um.code] || { evaluations: [] }).evaluations.filter((e) => typeOf(e) !== "bonus" && poids(e, ue.code));
+    return evs.length > 0 && evs.every((e) => e.note != null || e.etat);
+  });
+}
+
 /* Note identique à mettre sur toutes les évaluations restantes de l'UE pour atteindre la cible
    (dichotomie entre 0 et 20, même calcul que moyenneUE ; les valeurs déjà saisies sont gardées).
    -> { statut: "aucune" | "acquise" | "impossible" | "note", note, n } */

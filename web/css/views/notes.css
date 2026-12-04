@@ -21,7 +21,7 @@
 .ue-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ue-code { font-size: 12px; font-weight: 700; color: var(--uf); flex: none; }
 .ue-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ink-2); }
-.ue-avg { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
+.ue-avg { font-size: 15px; font-weight: 600; flex: none; }
 .bar { position: relative; height: 8px; margin-top: 6px; border-radius: 4px; background: var(--line-2); }
 .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--uf); }
 .bar .m10, .bar .mp { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; }
@@ -47,7 +47,7 @@
 .n-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 26px; }
 .n-tile { padding: 14px 16px; }
 .n-tile .lbl { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
-.n-tile .val { font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.n-tile .val { font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .n-tile .val small { font-size: 14px; font-weight: 500; color: var(--muted); }
 .n-tile .sub { margin-top: 6px; font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 2px 10px; }
 .n-sec { margin-bottom: 18px; overflow: hidden; border-left: 5px solid var(--line); }
@@ -56,7 +56,7 @@
 .n-sec-head .ttl { flex: 1; min-width: 180px; }
 .n-sec-head .code { font-size: 12.5px; font-weight: 700; color: var(--uf, var(--muted)); display: block; }
 .n-sec-head h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
-.n-sec-head .avg { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.n-sec-head .avg { font-size: 24px; font-weight: 600; }
 .n-sec-head .meta { display: flex; column-gap: 12px; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); width: 100%; }
 .n-tag { font-size: 12.5px; font-weight: 600; padding: 1px 8px; border-radius: 5px; background: var(--line-2); color: var(--ink-2); }
 .n-tag.plus { background: var(--green-tint); color: var(--green); }
@@ -66,12 +66,12 @@
 .n-row .code { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .n-row .name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .n-row .coef { font-size: 13px; color: var(--muted); white-space: nowrap; }
-.n-row .grade { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.n-row .grade { text-align: right; font-weight: 600; white-space: nowrap; }
 .ev { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; padding: 11px 18px; border-top: 1px solid var(--line-2); align-items: center; }
 .ev:first-of-type { border-top: 0; }
 .ev .t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 500; }
 .ev .d { font-size: 13px; color: var(--muted); font-weight: 400; }
-.ev .g { text-align: right; font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; }
+.ev .g { text-align: right; font-weight: 600; font-size: 17px; }
 .ev .g.none { font-size: 13px; font-weight: 400; color: var(--muted); }
 .ev .sub { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; color: var(--muted); }
 .ev .sub b { font-weight: 600; color: var(--ink-2); }
@@ -117,6 +117,8 @@
 .sim-min { margin: 0; padding: 11px 18px; border-top: 1px solid var(--line-2); background: var(--hover); font-size: 14px; font-feature-settings: "ss01" 1; }
 .sim-note { width: 100%; margin: 0; font-size: 13px; color: var(--muted); }
 .sim-add { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; cursor: pointer; }
+.sim-final { margin: 0; font-size: 13px; color: var(--muted); }
+.sim-final.g-bad { color: var(--red); }
 .sim-add-row { padding: 10px 18px; border-top: 1px solid var(--line-2); }
 .sim-new { background: var(--hover); }
 .n-sec.ue .sim-new { padding-left: 104px; }

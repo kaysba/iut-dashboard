@@ -5,7 +5,7 @@ import { $, ICON, esc, main } from "../core/dom.js";
 import { rankPill } from "../components/rank.js";
 import { bindNotesLogin, markSeen, newEvals, notesData, notesLoginForm } from "../features/notes/data.js";
 import { fmt, fmtInt, gradeCls } from "../features/notes/format.js";
-import { avecAjouts, coefParDefaut, moduleFige, noteMinimale, recalculer, restantes, verifier } from "../features/notes/simulate.js";
+import { aucuneAVenir, avecAjouts, coefParDefaut, moduleFige, noteMinimale, recalculer, restantes, verifier } from "../features/notes/simulate.js";
 
 const notesUi = { sem: null, view: "ue", init: false };
 // Simulation (semestre en cours seulement) : rien n'est envoyé ni enregistré, tout disparaît en quittant le mode.
@@ -60,7 +60,8 @@ function notesByUe(r, fresh) {
   return r.ues.map((u) => `<section class="panel n-sec ue" style="--uc:${esc(u.couleur)}">
     <div class="n-sec-head"><div class="ttl"><span class="code">${esc(u.code)}</span><h2>${esc(u.titre)}</h2></div>
       <span class="avg">${slot(`ue:${u.code}`, u.moyenne)}</span>${rankPill(u.rang, u.total)}
-      ${ask(u) ? `<button class="btn sim-ask" type="button" data-ask="${esc(u.code)}" aria-expanded="${simUi.ask.has(u.code)}">Quelle note pour ${simUi.cible} ?</button>` : ""}
+      ${ask(u) ? `<button class="btn sim-ask" type="button" data-ask="${esc(u.code)}" aria-expanded="${simUi.ask.has(u.code)}">Quelle note pour ${simUi.cible} ?</button>`
+        : simUi.on && u.moyenne != null && aucuneAVenir(u, r) ? `<p class="sim-final${u.moyenne < 8 ? " g-bad" : ""}">Plus aucune évaluation prévue : moyenne définitive</p>` : ""}
       <div class="meta">${u.bonus ? `<span class="n-tag plus">Bonus +${fmt(u.bonus)}</span>` : ""}${u.malus ? `<span class="n-tag minus">Malus −${fmt(Math.abs(u.malus))}</span>` : ""}
         ${u.ects_total != null ? `<span>${fmtInt(u.ects_total)} ECTS</span>` : ""}${r.options.promo ? promoText(u) : ""}</div></div>
     ${u.modules.map((m) => `<div class="n-row"><span class="code">${esc(m.code)}</span>
