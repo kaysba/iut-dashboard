@@ -1,8 +1,10 @@
 /* Vue : Notes (relevé complet, par UE ou par matière). */
 import { errorBox, skel, toast } from "../core/api.js";
 import { fDate, iso } from "../core/dates.js";
-import { $, ICON, esc, main } from "../core/dom.js";
+import { $, esc, main } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { rankPill } from "../components/rank.js";
+import { ueStyle } from "../core/subjects.js";
 import { bindNotesLogin, markSeen, newEvals, notesData, notesLoginForm } from "../features/notes/data.js";
 import { fmt, fmtInt, gradeCls } from "../features/notes/format.js";
 import { aucuneAVenir, avecAjouts, coefParDefaut, moduleFige, noteMinimale, recalculer, restantes, verifier } from "../features/notes/simulate.js";
@@ -57,7 +59,7 @@ function notesByUe(r, fresh) {
   const newMods = new Set(r.modules.filter((m) => m.evaluations.some((e) => fresh.has(e.id))).map((m) => m.code));
   const mods = Object.fromEntries(r.modules.map((m) => [m.code, m]));
   const ask = (u) => simUi.on && restantes(u, simRel(r)).length > 0;   // seulement s'il reste des notes à trouver
-  return r.ues.map((u) => `<section class="panel n-sec ue" style="--uc:${esc(u.couleur)}">
+  return r.ues.map((u, i) => `<section class="panel n-sec ue" style="${ueStyle(i)}">
     <div class="n-sec-head"><div class="ttl"><span class="code">${esc(u.code)}</span><h2>${esc(u.titre)}</h2></div>
       <span class="avg">${slot(`ue:${u.code}`, u.moyenne)}</span>${rankPill(u.rang, u.total)}
       ${ask(u) ? `<button class="btn sim-ask" type="button" data-ask="${esc(u.code)}" aria-expanded="${simUi.ask.has(u.code)}">Quelle note pour ${simUi.cible} ?</button>`
@@ -226,7 +228,7 @@ export async function viewNotes() {
   } catch (e) {
     if (!body.isConnected) return;
     if (e.code === "notes_login_required") {
-      body.innerHTML = `<div class="panel notes-card notes-login"><div class="nc-top"><h2>Notes</h2></div>${notesLoginForm()}</div>`;
+      body.innerHTML = `<div class="panel notes-login"><div class="nc-top"><h2>Notes</h2></div>${notesLoginForm()}</div>`;
       bindNotesLogin(body, viewNotes);
     } else body.innerHTML = errorBox(e, "Notes");
     return;
@@ -236,7 +238,7 @@ export async function viewNotes() {
   $("#n-tools").innerHTML = `<select class="select" id="n-sem" aria-label="Semestre">${d.semestres.slice().reverse().map((s) =>
     `<option value="${s.id}"${s.id === cur ? " selected" : ""}>${esc(s.nom)}${s.actuel ? " (en cours)" : ""}</option>`).join("")}</select>
     <div class="seg" role="group" aria-label="Affichage"><button type="button" data-v="ue" aria-pressed="${notesUi.view === "ue"}">Par UE</button><button type="button" data-v="mod" aria-pressed="${notesUi.view === "mod"}">Par matière</button></div>
-    <button class="btn" type="button" id="n-pdf" title="Relevé officiel de la passerelle">${ICON.dl}Relevé PDF officiel</button>`;
+    <button class="btn" type="button" id="n-pdf" title="Relevé officiel de la passerelle">${icon("download")}Relevé PDF officiel</button>`;
   $("#n-pdf").addEventListener("click", async (ev) => {
     const b = ev.currentTarget;
     b.disabled = true;

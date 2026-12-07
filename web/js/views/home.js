@@ -17,13 +17,11 @@ export async function viewHome() {
       <div><h1>Bonjour${me.prenom ? ` ${esc(me.prenom)}` : ""}</h1><p id="next">${longDay(today)}</p></div>
       ${me.demo ? '<span class="demo-banner">Mode démo : données fictives</span>' : ""}
     </header>
-    <section class="day" id="day"><div class="day-top"><h2>Ta journée</h2><span></span></div>${skel(2)}</section>
-    <aside class="notes-col" aria-label="Notes"><div class="panel notes-card" id="home-notes">${skel(5)}</div></aside>
-    <div class="cols">
-      <div class="stack">
-        <section><div class="h2"><h2>À rendre</h2><a href="#/devoirs">Tous les devoirs</a></div><div id="home-due">${skel(4)}</div></section>
-        <section id="home-ds"><div class="h2"><h2>DS à venir</h2><a href="#/planning">Planning</a></div>${skel(3)}</section>
-      </div>
+    <aside class="notes-col" aria-label="Notes"><div class="notes-card" id="home-notes">${skel(5)}</div></aside>
+    <div class="home-body">
+      <section class="day" id="day"><div class="day-top"><h2>Ta journée</h2><span></span></div>${skel(2)}</section>
+      <section><div class="h2"><h2>À rendre</h2><a href="#/devoirs">Tous les devoirs</a></div><div id="home-due">${skel(4)}</div></section>
+      <section id="home-ds"><div class="h2"><h2>DS à venir</h2><a href="#/planning">Planning</a></div>${skel(3)}</section>
       <section><div class="h2"><h2>Mails récents</h2><a href="#/mails">Boîte de réception</a></div><div id="home-mail">${skel(4)}</div></section>
     </div></div>`;
   renderNotesCard();

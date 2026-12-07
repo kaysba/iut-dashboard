@@ -11,16 +11,13 @@
 .hcol span { position: absolute; right: var(--s2); font-size: var(--fs-xs); color: var(--muted); transform: translateY(-50%); }
 .hcol span:first-child { transform: translateY(2px); }
 .dcol { position: relative; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); background-image: linear-gradient(var(--line-2) 1px, transparent 1px); background-size: 100% var(--hh); }
-.dcol.today { background-color: var(--hover); }
-.wev {
-  position: absolute; left: 3px; right: 3px; border-radius: var(--r-sm); padding: var(--s1) 6px; overflow: hidden;
-  background: var(--surface); border: 1px solid var(--line); font-size: var(--fs-sm); line-height: 1.3;
-}
-.wev .ti { display: block; font-weight: 500; color: var(--ink); }
+.dcol.today { background-color: color-mix(in srgb, var(--hover) 55%, transparent); }
+.week-grid { border-radius: var(--r-lg); background-image: var(--aurora-voile); }
+.wev { position: absolute; left: 3px; right: 3px; padding: var(--s1) var(--s2); overflow: hidden; font-size: var(--fs-sm); line-height: 1.3; }   /* verre : components.css */
+.wev .ti { display: block; font-weight: 500; }
 .wev.subj .ti::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--sc); }
-.wev .me { display: block; color: var(--muted); font-size: var(--fs-xs); }
-.wev.past { background: transparent; }
-.wev.past .ti { color: var(--muted); }
+.wev .me { display: block; font-size: var(--fs-xs); }
+.wev.past .ti::before { background: var(--dot-idle); }
 .dcol .now-line { top: auto; bottom: auto; left: 0; right: 0; width: auto; height: 2px; margin: -1px 0 0; }
 .dcol .now-line::before { top: -3px; left: -4px; }
 .dcol .now-line span { display: none; }

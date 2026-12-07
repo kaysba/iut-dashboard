@@ -1,6 +1,7 @@
 /* Vue : Mails. */
 import { errorBox, mailsData, skel, store, toast } from "../core/api.js";
-import { $, ICON, esc, main } from "../core/dom.js";
+import { $, esc, main } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { emit } from "../core/events.js";
 import { state } from "../core/state.js";
 import { bindMailConnect, mailConnect, mailRow } from "../components/mail.js";
@@ -12,7 +13,7 @@ export async function viewMails() {
     const m = await mailsData();
     if (!holder.isConnected) return;
     state.webmail = m.webmail;
-    $("#mail-tools").innerHTML = `<a class="btn" href="${esc(m.webmail)}" target="_blank" rel="noopener">${ICON.ext}Ouvrir Outlook</a>
+    $("#mail-tools").innerHTML = `<a class="btn" href="${esc(m.webmail)}" target="_blank" rel="noopener">${icon("external")}Ouvrir Outlook</a>
       <button class="btn ghost" type="button" id="mail-out">Déconnecter</button>`;
     $("#mail-out").addEventListener("click", async () => {
       await fetch("/api/mail/disconnect", { method: "POST" });

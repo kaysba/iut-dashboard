@@ -3,6 +3,7 @@
 import { assignments, logout, mailsData, refreshMe, setForceNext, setStatus, store } from "./core/api.js";
 import { $, main } from "./core/dom.js";
 import { on } from "./core/events.js";
+import { hydrateIcons } from "./core/icons.js";
 import { state } from "./core/state.js";
 import { initTheme, syncTheme } from "./core/theme.js";
 import { installMailClicks } from "./components/mail.js";
@@ -49,6 +50,7 @@ on("auth-required", (message) => showAuth(message));
 on("login-required", (message) => showLogin(message));
 on("logged-in", start);
 
+hydrateIcons();
 installDepotClicks();
 installMailClicks();
 

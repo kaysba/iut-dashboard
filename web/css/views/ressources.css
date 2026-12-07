@@ -18,7 +18,7 @@
   background: var(--surface); flex: 1; min-width: 220px; max-width: 420px;
 }
 .search:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
-.search svg { color: var(--muted); }
+.search .i { color: var(--muted); }
 .search input { border: 0; padding: var(--s2) 0; font: inherit; width: 100%; min-width: 0; background: transparent; color: var(--ink); }
 .search input:focus-visible { outline: 0; }   /* l'anneau est porté par .search */
 .res-tools { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; margin-bottom: var(--s3); }
@@ -33,7 +33,6 @@
 .item:hover { background: var(--hover); }
 /* Type de fichier : un texte gris, ou une icône */
 .ext { display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 500; color: var(--muted); overflow: hidden; }
-.ext svg { width: 16px; height: 16px; }
 .item-name { font-weight: 500; overflow-wrap: anywhere; display: block; }
 a.item-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); font-size: var(--fs-sm); color: var(--muted); margin-top: 2px; }

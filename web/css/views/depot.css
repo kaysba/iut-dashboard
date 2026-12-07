@@ -33,7 +33,6 @@
 
 /* Écran de vérification avant la remise */
 .dp-danger { display: flex; gap: 14px; align-items: center; padding: 18px 22px; background: var(--danger); color: var(--on-danger); border-radius: var(--r-lg) var(--r-lg) 0 0; }
-.dp-danger svg { width: 38px; height: 38px; stroke-width: 1.9; flex: none; }
 .dp-danger h2 { margin: 0; font-size: var(--fs-xl); line-height: 1.2; font-weight: 600; }
 .dp-danger p { margin: 4px 0 0; font-size: 14px; }
 .dp-recap h3 { margin: 0 0 var(--s1); font-size: var(--fs-lg); }
@@ -44,7 +43,6 @@
 .dp-fi { flex: 1 1 220px; min-width: 0; display: grid; gap: 2px; }
 .dp-flags { margin-top: 6px; display: grid; gap: 4px; }
 .dp-flags li { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) 10px; border-radius: var(--r-sm); background: var(--orange-tint); color: var(--orange-ink); font-size: var(--fs-sm); font-weight: 500; }
-.dp-flags svg { width: 14px; height: 14px; }
 .dp-flags:empty { display: none; }
 .dp-zip { margin-top: 6px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--line-2); font-size: var(--fs-sm); max-height: 180px; overflow: auto; }
 .dp-zip ul { display: grid; gap: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-xs); }
@@ -66,5 +64,4 @@
   .dp-foot .dp-spacer { display: none; }
   .dp-danger { padding: 14px 16px; }
   .dp-danger h2 { font-size: var(--fs-lg); }
-  .dp-danger svg { width: 30px; height: 30px; }
 }

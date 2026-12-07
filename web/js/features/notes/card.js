@@ -3,6 +3,7 @@ import { $, esc } from "../../core/dom.js";
 import { errorBox } from "../../core/api.js";
 import { emit } from "../../core/events.js";
 import { rankPill } from "../../components/rank.js";
+import { ueStyle } from "../../core/subjects.js";
 import { fmt, gradeCls } from "./format.js";
 import { notesData, notesLoginForm, bindNotesLogin } from "./data.js";
 
@@ -14,10 +15,10 @@ function notesCard(d) {
   if (!r.publie) return `${top}<p class="nc-msg">${esc(r.message)}</p>`;
   const s = r.semestre;
   const promo = r.options.promo;
-  const ues = r.ues.map((u) => {
+  const ues = r.ues.map((u, i) => {
     const pct = u.moyenne == null ? 0 : Math.max(0, Math.min(100, u.moyenne * 5));
     const marker = promo && u.moy != null ? `<span class="mp" style="left:${Math.min(100, u.moy * 5)}%" title="Moyenne de la promo : ${fmt(u.moy)}"></span>` : "";
-    return `<div class="ue-row" style="--uc:${esc(u.couleur)}">
+    return `<div class="ue-row" style="${ueStyle(i)}">
       <div class="ue-top"><span class="ue-code">${esc(u.code)}</span><span class="ue-name" title="${esc(u.titre)}">${esc(u.titre)}</span>
         <b class="ue-avg ${gradeCls(u.moyenne)}">${fmt(u.moyenne)}</b>${rankPill(u.rang, u.total)}</div>
       <div class="bar" role="img" aria-label="${esc(u.code)} : ${fmt(u.moyenne)} sur 20"><i class="${gradeCls(u.moyenne)}" style="width:${pct}%"></i><span class="m10"></span>${marker}</div></div>`;

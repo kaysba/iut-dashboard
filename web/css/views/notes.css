@@ -5,46 +5,6 @@
 .g-none { color: var(--muted); }
 .new-tag { font-size: var(--fs-xs); font-weight: 500; padding: 0 6px; line-height: 20px; border-radius: var(--r-sm); background: var(--blue-tint); color: var(--blue-ink); }
 
-/* Carte d'accueil : la seule surface en relief de l'accueil. La moyenne est le moment typographique de l'app. */
-.notes-card { padding: var(--s6) var(--s6) var(--s4); }
-.nc-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
-.nc-top h2 { margin: 0; font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.01em; }
-.nc-top span { color: var(--muted); font-size: var(--fs-sm); }
-.nc-avg { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s3); padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
-.nc-avg .lbl { display: block; font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--s1); }
-.nc-avg .big { display: block; font-size: var(--fs-3xl); line-height: .95; font-weight: 500; letter-spacing: -0.045em; }
-.nc-avg .big small { font-size: var(--fs-md); font-weight: 400; color: var(--muted); margin-left: var(--s1); letter-spacing: 0; }
-.nc-avg .rank { margin-bottom: 6px; }
-.nc-bonus { margin: var(--s2) 0 0; font-size: var(--fs-sm); color: var(--muted); }
-.ue-list { display: grid; gap: var(--s4); margin: var(--s4) 0 var(--s6); }
-.ue-top { display: flex; align-items: baseline; gap: var(--s2); min-width: 0; }
-.ue-code { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); flex: none; }
-.ue-code::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--uc); align-self: center; }
-.ue-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ink-2); }
-.ue-avg { font-size: var(--fs-xl); font-weight: 500; letter-spacing: -0.025em; line-height: 1; flex: none; }
-.ue-top .rank { align-self: center; }
-/* Barre : couleur selon le seuil (encre, orange de 8 à 10, rouge sous 8), repère à 10 et moyenne de la promo */
-.bar { position: relative; height: 4px; margin-top: var(--s2); background: var(--line-2); }
-.bar i { position: absolute; inset: 0 auto 0 0; background: currentColor; transform-origin: left center; }
-.bar i.g-ok { color: var(--ink-2); }
-.bar .m10 { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
-.bar .mp { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--surface); border: 2px solid var(--muted); }
-.nc-foot { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); flex-wrap: wrap; padding-top: var(--s3); border-top: 1px solid var(--line); }
-.nc-foot a { color: var(--blue); font-weight: 500; font-size: 14px; }
-.nc-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.nc-legend { font-size: var(--fs-xs); color: var(--muted); }
-.nc-msg { margin: 6px 0 0; color: var(--ink-2); }
-
-/* Entrée orchestrée (une fois par session) : les barres se remplissent, la moyenne apparaît. */
-.intro .bar i { animation: bar-fill 560ms cubic-bezier(.2, .7, .2, 1) both; }
-.intro .ue-row:nth-child(2) .bar i { animation-delay: 40ms; }
-.intro .ue-row:nth-child(3) .bar i { animation-delay: 80ms; }
-.intro .ue-row:nth-child(4) .bar i { animation-delay: 120ms; }
-.intro .ue-row:nth-child(5) .bar i { animation-delay: 160ms; }
-.intro .ue-row:nth-child(n+6) .bar i { animation-delay: 200ms; }
-.intro .nc-avg .big { animation: avg-in 480ms ease-out both; }
-@keyframes bar-fill { from { transform: scaleX(0); } }
-@keyframes avg-in { from { opacity: 0; transform: translateY(4px); } }
 .pw-form { display: grid; gap: 8px; margin-top: 8px; }
 .pw-form input { font: inherit; padding: 9px var(--s3); border: 1px solid var(--field); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); width: 100%; }
 .pw-form .btn { justify-content: center; }
@@ -53,7 +13,9 @@
 .notes-login { max-width: 420px; }
 
 /* ── Page Notes : un point de couleur, des filets, de grands chiffres ── */
-#n-body { max-width: var(--content); }
+/* Toute la largeur : les UE (ou les matières) se rangent en colonnes d'au moins 520 px, le résumé et le simulateur au-dessus */
+#n-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 0 var(--s12); align-items: start; }
+#n-body > :not(.n-sec) { grid-column: 1 / -1; }
 .select {
   font: inherit; font-size: 14px; font-weight: 500; padding: 7px var(--s8) 7px var(--s3); border-radius: var(--r-sm); max-width: 100%;
   border: 1px solid var(--field); background-color: var(--surface); color: var(--ink); cursor: pointer;
@@ -63,6 +25,10 @@
 .n-tile .lbl { display: block; font-size: var(--fs-sm); color: var(--muted); margin-bottom: var(--s2); }
 .n-tile .val { font-size: var(--fs-xl); font-weight: 500; line-height: 1.1; letter-spacing: -0.025em; display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; min-height: 54px; align-content: center; }
 .n-tile:first-child .val { font-size: var(--fs-3xl); line-height: .95; letter-spacing: -0.045em; }
+.n-tile:first-child .val .g-ok:not(.sim-val) {   /* comme sur l'accueil : dégradé de l'aurora au-dessus de 10 */
+  background: linear-gradient(100deg, var(--grad-a) 20%, var(--grad-b) 80%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (forced-colors: active) { .n-tile:first-child .val .g-ok { background: none; color: CanvasText; } }
 .n-tile .val small { font-size: var(--fs-md); font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: var(--s1); }
 .n-tile .val.text { font-size: var(--fs-lg); letter-spacing: -0.01em; }
 .n-tile .val .rank { letter-spacing: 0; }
@@ -71,7 +37,7 @@
 .n-sec-head { display: flex; align-items: center; gap: var(--s2) var(--s3); flex-wrap: wrap; padding: var(--s4) var(--s2) var(--s3); }
 .n-sec-head .ttl { flex: 1; min-width: 180px; }
 .n-sec-head .code { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-.n-sec.ue .n-sec-head .code::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--uc); flex: none; }
+.n-sec.ue .n-sec-head .code::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--u); flex: none; }
 .n-sec-head h2 { margin: 0; font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .n-sec-head .avg { font-size: var(--fs-xl); font-weight: 500; letter-spacing: -0.025em; }
 .n-sec-head .meta { display: flex; gap: var(--s1) var(--s3); align-items: center; flex-wrap: wrap; font-size: var(--fs-sm); color: var(--muted); width: 100%; }

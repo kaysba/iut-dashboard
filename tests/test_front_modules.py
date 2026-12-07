@@ -146,6 +146,69 @@ class ModulesTest(unittest.TestCase):
                     self.assertNotIn("@font-face", src, name)
 
 
+class IconesTest(unittest.TestCase):
+    """Un seul jeu d'icônes : js/core/icons.js. La favicon d'index.html (URL data: encodée) n'en fait pas partie."""
+
+    def fichiers(self):
+        for d, _, files in os.walk(WEB):
+            for name in files:
+                if name.endswith((".js", ".html", ".css", ".svg")):
+                    yield os.path.join(d, name)
+
+    def test_aucun_svg_hors_du_module_d_icones(self):
+        for f in self.fichiers():
+            nom = os.path.relpath(f, WEB).replace(os.sep, "/")
+            if nom == "js/core/icons.js":
+                continue
+            with self.subTest(fichier=nom):
+                self.assertNotRegex(read(f), r"(?i)<svg[\s>/]|createElementNS\([^)]*svg")
+                self.assertFalse(nom.endswith(".svg"), "pas de fichier d'icône à part")
+
+    def test_noms_d_icones_connus(self):
+        connus = set(re.findall(r"(?m)^  (\w+): '<", read(os.path.join(JS, "core", "icons.js"))))
+        self.assertGreater(len(connus), 15)
+        for f in self.fichiers():
+            src = read(f)
+            for nom in re.findall(r'(?<![\w.])icon\("(\w+)"|data-icon="(\w+)"', src):
+                with self.subTest(fichier=os.path.basename(f), icone="".join(nom)):
+                    self.assertIn("".join(nom), connus)
+
+    def test_deux_tailles_seulement(self):
+        for f in self.fichiers():
+            src = read(f)
+            tailles = re.findall(r'(?<![\w.])icon\("\w+",\s*(\d+)|data-size="(\d+)"', src)
+            with self.subTest(fichier=os.path.basename(f)):
+                self.assertLessEqual({"".join(t) for t in tailles}, {"16", "20"})
+                if f.endswith(".css"):
+                    self.assertNotRegex(src, r"(?m)(^|[\s,>])svg\b[^{};]*\{", "la taille vient de .i16 / .i20")
+
+
+class PaletteTest(unittest.TestCase):
+    """La palette des UE et des matières : même liste dans subjects.js, tokens.css et les matières par défaut."""
+
+    def palette_js(self):
+        bloc = re.search(r"export const PALETTE = \{(.*?)\};", read(os.path.join(JS, "core", "subjects.js")), re.S).group(1)
+        return dict(re.findall(r"(\w+): \"(#[0-9A-F]{6})\"", bloc))
+
+    def test_valeurs_de_repli_identiques_a_tokens_css(self):
+        tokens = read(os.path.join(WEB, "css", "tokens.css"))
+        clair = tokens[tokens.index("--t-bleu:"):tokens.index(":root[data-theme=\"dark\"]", tokens.index("--t-bleu:"))]
+        pal = self.palette_js()
+        self.assertGreaterEqual(len(pal), 6)
+        for nom, hexa in pal.items():
+            self.assertIn(f"--t-{nom}: {hexa};", clair, nom)
+            for role in ("", "-ink", "-tint"):
+                self.assertRegex(tokens, rf"--t-{nom}{role}: oklch\(", f"{nom}{role} sans valeur OKLCH")
+
+    def test_couleurs_par_defaut_dans_la_palette(self):
+        sys.path.insert(0, ROOT)
+        from sources.defaults import DEFAULTS
+        pal = set(self.palette_js().values())
+        for m in DEFAULTS["MATIERES"]:
+            self.assertIn(m["couleur"], pal, m["nom"])
+        self.assertTrue(set(DEFAULTS["COULEURS_SECOURS"]) <= pal)
+
+
 class ServiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

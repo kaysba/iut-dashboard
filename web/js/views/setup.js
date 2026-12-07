@@ -1,6 +1,7 @@
 /* Assistant de premier lancement ; showAuth choisit entre l'assistant et l'écran de connexion. */
 import { refreshMe, saveSettings } from "../core/api.js";
-import { $, ICON, esc, main } from "../core/dom.js";
+import { $, esc, main } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { emit } from "../core/events.js";
 import { state } from "../core/state.js";
 import { bindMailConnect, mailConnect } from "../components/mail.js";
@@ -18,7 +19,7 @@ const WIZ_STEPS = ["Compte UniCA", "Emploi du temps", "Mails"];
 function stepsBar(n) {
   return `<ol class="steps" aria-label="Étapes">${WIZ_STEPS.map((label, i) => {
     const st = i + 1 < n ? "done" : i + 1 === n ? "current" : "";
-    return `<li class="${st}"${st === "current" ? ' aria-current="step"' : ""}><b>${i + 1 < n ? ICON.check : i + 1}</b><span>${label}</span></li>`;
+    return `<li class="${st}"${st === "current" ? ' aria-current="step"' : ""}><b>${i + 1 < n ? icon("check") : i + 1}</b><span>${label}</span></li>`;
   }).join("")}</ol>`;
 }
 

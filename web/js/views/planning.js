@@ -1,7 +1,8 @@
 /* Vue : Planning (jour ou semaine). */
 import { errorBox, planning, skel } from "../core/api.js";
 import { addDays, cap, fDayMonth, fWeekday, hm, longDay, monday, sameDay, startOfDay } from "../core/dates.js";
-import { $, ICON, esc, main } from "../core/dom.js";
+import { $, esc, main } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { subjStyle, subjectOf } from "../core/subjects.js";
 import { evMeta, slots, strip } from "../components/strip.js";
 
@@ -22,9 +23,9 @@ export async function viewPlanning() {
           <button type="button" data-mode="day" aria-pressed="${mode === "day"}">Jour</button>
           <button type="button" data-mode="week" aria-pressed="${mode === "week"}">Semaine</button>
         </div>
-        <button class="btn icon" type="button" data-step="-1" aria-label="Précédent">${ICON.left}</button>
+        <button class="btn icon" type="button" data-step="-1" aria-label="Précédent">${icon("left")}</button>
         <button class="btn" type="button" data-step="0">Aujourd'hui</button>
-        <button class="btn icon" type="button" data-step="1" aria-label="Suivant">${ICON.right}</button>
+        <button class="btn icon" type="button" data-step="1" aria-label="Suivant">${icon("right")}</button>
       </div>
     </header>
     <div id="plan" class="panel">${skel(6)}</div>`;

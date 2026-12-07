@@ -1,7 +1,8 @@
 /* Vue : Ressources (documents des cours Moodle). */
 import { errorBox, resources, skel } from "../core/api.js";
 import { fDate } from "../core/dates.js";
-import { $, ICON, esc, main } from "../core/dom.js";
+import { $, esc, main } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { subjStyle, subjTag, subjectOf } from "../core/subjects.js";
 
 const res = { course: "all", q: "", cat: "Tout", group: "section" };
@@ -17,7 +18,7 @@ function extBadge(it) {
     const label = ext && ext.length <= 4 ? ext : KIND_LABEL[it.kind];
     return `<span class="ext k-${it.kind}">${esc(label)}</span>`;
   }
-  const ic = { link: ICON.link, folder: ICON.folder, page: ICON.page, assign: ICON.assign, quiz: ICON.quiz, forum: ICON.forum, video: ICON.video }[it.kind] || ICON.page;
+  const ic = icon({ link: "link", folder: "folder", page: "page", assign: "upload", quiz: "quiz", forum: "forum", video: "video" }[it.kind] || "page");
   return `<span class="ext round k-${it.kind}">${ic}</span>`;
 }
 
@@ -36,8 +37,8 @@ function itemRow(it, course, showCourse) {
   return `<div class="item">${extBadge(it)}
     <div><a class="item-name" href="${esc(openUrl)}" target="_blank" rel="noopener">${esc(it.name)}</a><div class="item-meta">${meta}</div></div>
     <div class="item-act">
-      ${file ? `<a class="btn ghost" href="/api/file?u=${encodeURIComponent(file.fileurl)}" title="Télécharger ${esc(file.name)}">${ICON.dl}<span class="sr">Télécharger</span></a>` : ""}
-      <a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener" title="Ouvrir sur Moodle">${ICON.ext}<span class="sr">Ouvrir sur Moodle</span></a>
+      ${file ? `<a class="btn ghost" href="/api/file?u=${encodeURIComponent(file.fileurl)}" title="Télécharger ${esc(file.name)}">${icon("download")}<span class="sr">Télécharger</span></a>` : ""}
+      <a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener" title="Ouvrir sur Moodle">${icon("external")}<span class="sr">Ouvrir sur Moodle</span></a>
     </div></div>`;
 }
 
@@ -98,7 +99,7 @@ function renderResources(courses) {
       <h2 class="res-title">${esc(current ? current.name : "Tous les cours")}</h2>
       <p class="res-sub">${shown.length} élément${shown.length > 1 ? "s" : ""}${current ? `. <a class="linkish" href="${esc(current.url)}" target="_blank" rel="noopener">Ouvrir le cours sur Moodle</a>` : ""}</p>
       <div class="res-tools">
-        <label class="search">${ICON.search}<input id="res-q" type="search" placeholder="Rechercher un document, un TD…" value="${esc(res.q)}" aria-label="Rechercher"></label>
+        <label class="search">${icon("search")}<input id="res-q" type="search" placeholder="Rechercher un document, un TD…" value="${esc(res.q)}" aria-label="Rechercher"></label>
         <div class="seg" role="group" aria-label="Regrouper par">
           <button type="button" data-group="section" aria-pressed="${res.group === "section"}">${all ? "Par cours" : "Par section"}</button>
           <button type="button" data-group="type" aria-pressed="${res.group === "type"}">Par type</button>
