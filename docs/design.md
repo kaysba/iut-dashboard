@@ -1,0 +1,157 @@
+# Système de design du dashboard IUT : « Aurora calme »
+
+Les valeurs vivent dans `web/css/tokens.css`. Maquette de référence : `docs/maquettes/c.html`. Captures en mode démo uniquement.
+
+## La direction
+
+Un accueil qu'on lit tranquillement : un grand en-tête sur un halo d'aurora, une seule colonne de lecture centrée, beaucoup d'air, et les Notes dans un rail collé au bord droit. La couleur vient de l'aurora et de la palette des UE et des matières, tirée d'elle : la moyenne, les barres d'UE et les cours du planning. Le reste est encre sur fond uni.
+
+## Palette
+
+Huit jetons de base. Les autres en dérivent ou n'ont qu'un usage.
+
+| Jeton | Rôle | Clair | Sombre |
+|---|---|---|---|
+| `--paper` | fond | `#FFFFFF` | `#0A0D1A` |
+| `--surface` | modales, champs | `#FFFFFF` | `#141829` |
+| `--ink` | texte, chiffres | `#121A35` | `#EEF0FA` |
+| `--muted` | méta, libellés | `#4C5573` | `#A9B0CC` |
+| `--line` | filet d'1 px | `#E2E4EC` | `#262B40` |
+| `--blue` | seul accent : liens, actions, focus | `#2748D8` | `#98AEFF` |
+| `--orange` | urgence (en texte : `--orange-ink`) | `#F98012` | `#FF9A3C` |
+| `--red` | erreur, retard, danger | `#BC2A23` | `#FF8B82` |
+
+Règles :
+- Bleu = seul accent. Orange = urgence uniquement. Rouge = erreur et danger ; la confirmation finale du dépôt reste un bandeau rouge plein.
+- L'aurora (bleu, violet, turquoise, sans orange) ne se trouve que sur l'accueil, la connexion et l'assistant. Elle est immobile.
+- L'aurora (halo) est sur l'accueil, la connexion et l'assistant ; un voile très léger d'aurora passe aussi sous la frise et la semaine du planning.
+- La couleur ne porte jamais seule une information : le chiffre, le rang et le nom de la matière restent écrits.
+
+## Palette des UE et des matières
+
+Sept teintes en OKLCH, à la même luminosité et au même chroma : seule la teinte change, tous les ~33°, de 130° à 330°. La zone 0–110° (rouge, orange, jaune) est laissée à l'erreur et à l'urgence. Le bleu (266°) et le violet (298°) sont ceux de l'aurora. Le chroma est plafonné à 0,10 par la sarcelle, la teinte la plus étroite du gamut sRGB à cette luminosité.
+
+| Rôle | Jeton | Clair | Sombre | Usage |
+|---|---|---|---|---|
+| plein | `--t-<teinte>` | L 0,60 C 0,10 | L 0,74 C 0,105 | barres, points, verre |
+| foncé | `--t-<teinte>-ink` | L 0,48 C 0,08 | L 0,84 C 0,07 | texte dans la teinte |
+| clair | `--t-<teinte>-tint` | L 0,935 C 0,03 | L 0,32 C 0,05 | début du dégradé des barres |
+
+| Teinte | Angle | Plein clair (repli hex) | Plein sombre |
+|---|---|---|---|
+| `vert` | 130° | `#6C8C4A` | `#95B870` |
+| `emeraude` | 165° | `#3A9371` | `#64C09A` |
+| `sarcelle` | 200° | `#0D9298` | `#47BFC5` |
+| `azur` | 232° | `#358AB2` | `#5FB6E2` |
+| `bleu` | 266° | `#647EBC` | `#8CA9EE` |
+| `violet` | 298° | `#8873B4` | `#B39CE5` |
+| `magenta` | 330° | `#A26A9D` | `#D192CA` |
+
+Chaque valeur existe en hex (repli calculé) puis en `oklch()` dans un `@supports (color: oklch(0 0 0))`.
+
+- **UE** : la i-ième UE du relevé prend la i-ième teinte, dans l'ordre bleu, violet, sarcelle, magenta, vert, azur, émeraude (`ueStyle(i)`, `core/subjects.js`). Même teinte sur l'accueil et sur la page Notes. Les couleurs d'UE envoyées par ScoDoc ne sont plus utilisées.
+- **Matières** : les matières par défaut (`MATIERES`, `COULEURS_SECOURS`) ont pour couleur le plein clair d'une teinte. Une couleur de la palette est rendue par sa variable et suit donc le thème. Une couleur choisie par l'utilisateur (Réglages ou `config.py`) est gardée telle quelle et passe toujours avant. Sept teintes pour dix-sept matières : des teintes se répètent, choisies pour que deux matières d'un même jour diffèrent le plus souvent.
+- **Seuils** : une UE sous 10 garde sa barre et son chiffre orange, sous 8 rouges, quelle que soit sa teinte.
+
+## Moyennes
+
+- Moyenne générale au-dessus de 10 (accueil et page Notes) : texte en dégradé de l'aurora, de `--grad-a` (bleu) à `--grad-b` (violet), tous deux foncés pour rester lisibles. Sous 10, orange ou rouge, sans dégradé. En mode contraste forcé, couleur du système.
+- Barres d'UE au-dessus de 10 : dégradé de la teinte claire à la teinte pleine de l'UE. Repère à 10 et moyenne de la promo inchangés.
+- Chiffres d'UE à l'encre. Sur la page Notes, un point de 8 px dans la teinte de l'UE.
+- Podium : 1er en or, 2e en argent, 3e en bronze (pilule, avec la coupe ou la médaille), jetons `--podium-1` à `--podium-3`. Au-delà, le rang reste en texte discret.
+
+## Planning en verre
+
+- La frise « Ta journée » et la grille de la semaine sont posées sur un voile d'aurora très léger (`--aurora-voile`).
+- Chaque cours est un bloc de verre : teinte de la matière à `--glass` (17 % en clair, 22 % en sombre), `backdrop-filter: blur(16px) saturate(140%)`, filet d'1 px de la teinte, reflet d'1 px en haut (`--reflet`), rayon `--r-lg`. Texte à l'encre.
+- Cours passés : verre gris, texte discret. « Maintenant » reste la ligne orange.
+- Sans `backdrop-filter` (`@supports not`) ou avec `prefers-reduced-transparency: reduce` : même teinte mélangée au fond, opaque, sans flou.
+- Un seul niveau de flou à l'écran (une seule valeur, jamais imbriquée) : au plus 17 blocs sur la semaine de démo, 4 sur l'accueil.
+
+## Typographie
+
+Schibsted Grotesk (locale). Six tailles, trois graisses (400, 500, 600).
+
+| Jeton | Taille | Usage |
+|---|---|---|
+| `--fs-xs` | 12 px | heures, rangs, compteurs, légendes |
+| `--fs-sm` | 14 px | méta, menu, liens, boutons |
+| `--fs-md` | 16 px | texte courant |
+| `--fs-lg` | 20 px | phrase d'en-tête, moyennes d'UE, jour dans le cercle |
+| `--fs-xl` | 28 px | titres de section et de page |
+| `--fs-display` | 44 à 72 px (fluide) | « Bonjour … » et la moyenne générale |
+
+Chiffres tabulaires seulement sur les entiers (jour des rendus, compteurs du menu, champs numériques). Dans cette police, `tnum` élargit aussi la virgule et le point : « 12,27 » et « déc. » se disloquent.
+
+## Espacement, rayons, largeurs
+
+- Base 4 px : 4, 8, 12, 16, 24, 32, 48, 80.
+- Deux rayons : `--r-sm` 10 px (contrôles, barres, créneaux), `--r-lg` 20 px (panneaux, modales, pilules du menu). Les cercles (points, dates) sont des formes, pas des rayons.
+- Menu 216 px, rail Notes 344 px, colonne de lecture 680 px, autres pages 1160 px au plus.
+
+## Mise en page
+
+```
+┌────────┬───────────────────────────────────┬──────────┐
+│ menu   │          Bonjour Camille          │ Notes    │
+│        │   phrase du jour, sur l'aurora    │  12,27   │
+│        │      ┌─ colonne de lecture ─┐     │ UE ▬▬▬   │
+│        │      │ Ta journée           │     │ UE ▬▬    │
+│        │      │ À rendre, DS, Mails  │     │          │
+└────────┴──────┴──────────────────────┴─────┴──────────┘
+```
+
+- À partir de 1200 px : le rail touche le bord droit, sur toute la hauteur. La largeur de lecture s'applique dans la colonne de contenu.
+- Sous 1200 px : les Notes passent en haut du contenu, sous « Bonjour », les UE sur deux colonnes.
+- Sous 760 px : menu en barre du bas ; la frise devient une liste.
+- Page Notes : toute la largeur du contenu ; les UE (ou les matières) se rangent en colonnes d'au moins 520 px (une à 1280 px, deux à 1440 et 1920, quatre à 2560), le résumé et le simulateur restent au-dessus sur toute la largeur.
+
+## Icônes
+
+Un seul jeu : `web/js/core/icons.js`, `icon(nom, 16 | 20)`. Grille 20 × 20, trait de 1,5 px réel (`vector-effect: non-scaling-stroke`), extrémités rondes. 20 px pour le menu et les en-têtes, 16 px pour les boutons et les lignes. `index.html` les demande par `data-icon`. `tests/test_front_modules.py` échoue si un `<svg>` apparaît ailleurs, si un nom est inconnu ou si une feuille de style dimensionne un `svg`.
+
+## Mouvement
+
+- À l'arrivée, un seul moment (une fois par session) : les barres d'UE se remplissent et la moyenne apparaît, 600 ms en tout. Les couleurs et le verre n'ajoutent aucune animation.
+- Ensuite, seulement des réponses à une action (changement de vue, modale, actualisation). L'aurora et les squelettes de chargement ne bougent pas.
+- `prefers-reduced-motion` : plus aucune animation.
+
+## Contrastes mesurés
+
+WCAG 2.1, calculés sur les jetons. Le texte posé sur l'aurora ou sur le verre a aussi été mesuré sur les pixels des captures (accueil, connexion, planning semaine et jour, Notes ; 390 à 2560 px ; avec et sans `backdrop-filter`) : au moins 5,1:1 en clair, 4,9:1 en sombre pour le texte, 6,0:1 pour les grands chiffres.
+
+| Paire | Usage | Seuil | Clair | Sombre |
+|---|---|---|---|---|
+| `--ink` sur `--paper` | texte principal | 4,5:1 | 17,14:1 | 17,03:1 |
+| `--muted` sur `--paper` | méta, libellés | 4,5:1 | 7,36:1 | 9,00:1 |
+| `--ink-2` sur `--paper` | texte secondaire | 4,5:1 | 11,90:1 | 12,88:1 |
+| `--muted` sur `--select` | compteur, élément actif | 4,5:1 | 6,36:1 | 7,24:1 |
+| `--ink` sur `--select` | élément choisi | 4,5:1 | 14,81:1 | 13,69:1 |
+| `--muted` sur `--hover` | ligne survolée | 4,5:1 | 6,70:1 | 8,03:1 |
+| `--blue` sur `--paper` | liens, « Déposer » | 4,5:1 | 6,99:1 | 9,06:1 |
+| `--orange-ink` sur `--paper` | urgence | 4,5:1 | 6,41:1 | 10,60:1 |
+| `--red` sur `--paper` | retard, moyenne sous 8 | 4,5:1 | 6,01:1 | 8,54:1 |
+| `--on-accent` sur `--blue` | bouton principal | 4,5:1 | 6,99:1 | 9,06:1 |
+| texte des cours en verre (pixels, sur le voile) | frise et semaine | 4,5:1 | 5,38:1 | 4,89:1 |
+| même texte, sans `backdrop-filter` (pixels) | repli opaque | 4,5:1 | 6,30:1 | 4,88:1 |
+| `--grad-a` et `--grad-b` sur `--paper` | moyenne en dégradé | 3:1 (grand chiffre) | 6,99:1 et 6,96:1 | 9,06:1 et 9,39:1 |
+| moyenne en dégradé (pixels, sur le rail et l'aurora) | accueil, page Notes | 3:1 | 6,01:1 | 7,84:1 |
+| `--t-*` (plein) sur `--line-2` | fin des barres d'UE | 3:1 | 3,24 à 3,57:1 | 6,58 à 7,24:1 |
+| `--t-*` (plein) sur `--paper` | points de couleur | 3:1 | 3,76 à 4,13:1 | 7,99 à 8,80:1 |
+| `--t-*-ink` sur `--paper` | texte dans une teinte | 4,5:1 | 6,25 à 6,85:1 | 11,54 à 12,23:1 |
+| `--podium-*-ink` sur `--podium-*` | rang or, argent, bronze | 4,5:1 | 8,39 / 11,25 / 8,23:1 | 9,00 / 10,41 / 7,75:1 |
+| `--on-danger` sur `--danger` | écran rouge du dépôt | 4,5:1 | 5,62:1 | 5,62:1 |
+| `--blue-ink` sur `--blue-tint` | étiquette « Nouveau » | 4,5:1 | 8,82:1 | 9,18:1 |
+| `--green` sur `--paper` | rendu, connecté | 4,5:1 | 6,08:1 | 10,42:1 |
+| `--field` sur `--surface` | bordure de champ | 3:1 | 3,61:1 | 3,47:1 |
+| `--blue` sur `--paper` | anneau de focus | 3:1 | 6,99:1 | 9,06:1 |
+| `--ink` sur `--line-2` | barre ≥ 10 sur son rail | 3:1 | 14,81:1 | 14,02:1 |
+| `--orange-ink` sur `--line-2` | barre de 8 à 10 | 3:1 | 5,54:1 | 8,73:1 |
+| `--red` sur `--line-2` | barre sous 8 | 3:1 | 5,19:1 | 7,03:1 |
+| `--orange-ink` sur `--track` | ligne « maintenant » | 3:1 | 5,48:1 | 8,63:1 |
+| `--orange-ink` sur `--paper` | cercle de date urgente | 3:1 | 6,41:1 | 10,60:1 |
+| `--line` sur `--paper` | filet décoratif (pas de seuil) | – | 1,27:1 | 1,38:1 |
+
+## Reste à faire (phase C)
+
+Les feuilles `views/` autres que l'accueil sont encore celles de la v1, posées sur le nouveau socle. Les alias `--fs-2xl` et `--fs-3xl` disparaîtront avec elles. L'audit web-design-guidelines sera refait à ce moment-là.

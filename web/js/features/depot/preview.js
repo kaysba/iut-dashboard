@@ -1,5 +1,6 @@
 /* Dépôt : aperçu d'un fichier avant la remise (contenu d'un ZIP, ou ouverture dans un nouvel onglet). */
 import { $, esc } from "../../core/dom.js";
+import { icon } from "../../core/icons.js";
 import { toast } from "../../core/api.js";
 import { extOf, fmtSize, plural, flags } from "./checks.js";
 import { zipEntries } from "./zip.js";
@@ -28,7 +29,7 @@ export async function previewItem(box, a, it, i) {
       const files = entries.filter((x) => !x.dir);
       holder.innerHTML = `<p class="dp-meta">${plural(files.length, "fichier")} dans cette archive :</p><ul>${entries.slice(0, 60).map((x) => `<li${x.dir ? ' class="dir"' : ""}>${esc(x.name)}${x.dir ? "" : ` <span class="dp-meta">${fmtSize(x.size)}</span>`}</li>`).join("")}</ul>${entries.length > 60 ? `<p class="dp-meta">… et ${entries.length - 60} autres.</p>` : ""}`;
       const fl = $(`#fl-${i}`, box);
-      flags(a, it, entries).forEach((f) => { if (![...fl.children].some((li) => li.textContent === f)) fl.insertAdjacentHTML("beforeend", `<li>${esc(f)}</li>`); });
+      flags(a, it, entries).forEach((f) => { if (![...fl.children].some((li) => li.textContent === f)) fl.insertAdjacentHTML("beforeend", `<li>${icon("warn")}<span>${esc(f)}</span></li>`); });
     } catch (err) { holder.textContent = err.message; }
     return;
   }

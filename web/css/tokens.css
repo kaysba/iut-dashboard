@@ -6,61 +6,154 @@
   src: url(/fonts/schibsted-grotesk-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
-/* ── Tokens ─────────────────────────────────────────────── */
+/* ── Jetons « Aurora calme » (docs/design.md) ───────────
+   Huit jetons de base : fond, surface, encre, texte discret, filet, accent, urgence, danger.
+   Le reste en dérive ou n'a qu'un usage. */
 :root {
-  --ink: #0F1E33;
-  --ink-2: #33435A;
-  --muted: #66758B;
-  --paper: #F2F4F8;
-  --surface: #FFFFFF;
-  --line: #DFE4EC;
-  --line-2: #EBEEF3;
-  --blue: #1B5FD6;
-  --blue-ink: #0F3F96;
-  --blue-tint: #E8EFFB;
-  --orange: #F98012;
-  --orange-ink: #A84D00;
+  /* Base */
+  --paper: #FFFFFF;
+  --surface: #FFFFFF;          /* modales, champs, rail une fois l'aurora passée */
+  --ink: #121A35;
+  --muted: #4C5573;
+  --line: #E2E4EC;             /* filet d'1 px, décoratif */
+  --blue: #2748D8;             /* seul accent */
+  --orange: #F98012;           /* urgence, en aplat */
+  --red: #BC2A23;              /* erreur et retard */
+
+  /* Dérivés */
+  --ink-2: #2C355A;
+  --line-2: #EDEEF4;           /* rails des barres, fonds de code */
+  --track: #EBEDF3;            /* frise horaire */
+  --field: #7D86A3;            /* bordure utile : 3:1 */
+  --hover: #F3F4F9;
+  --select: #ECEEF7;
+  --wash: rgba(255, 255, 255, .62);   /* rail et élément actif posés sur l'aurora */
+  --blue-ink: #1B359F;
+  --blue-tint: #EAEEFD;
+  --orange-ink: #9A4700;
   --orange-tint: #FFF0E2;
-  --red: #C8342B;
   --red-tint: #FCEBEA;
-  --green: #1C7C54;
+  --green: #17704B;
   --green-tint: #E5F4EC;
-  --on-accent: #FFFFFF;       /* texte sur --blue */
-  --on-orange: #2B1500;       /* texte sur --orange (6,7:1) */
+  --on-accent: #FFFFFF;
+  --on-ink: #FFFFFF;
   --danger: #C62828; --on-danger: #FFFFFF;
-  --on-ink: #FFFFFF;          /* texte sur fond --ink */
-  --hover: #FAFBFD;
-  --err-bg: #FFF8F7; --err-line: #F2C7C3; --err-ink: #8A2620;
-  --skel: #F7F8FB;
-  --border-hover: #C2CBD8;
+  --err-bg: #FFF7F6; --err-line: #F0C3BF; --err-ink: #8A2620;
+  --dot-idle: #A5ACC0;
+  --veil: rgba(18, 26, 53, .45);
+  --shadow-pop: 0 24px 64px rgba(18, 26, 53, .22), 0 2px 8px rgba(18, 26, 53, .08);   /* modales et toast seulement */
+
+  /* Aurora : le seul endroit coloré (accueil, connexion, assistant). Pas d'orange : il dit « urgent ». */
+  --aurora-1: rgba(79, 124, 255, .52);
+  --aurora-2: rgba(165, 107, 255, .44);
+  --aurora-3: rgba(53, 208, 200, .40);
+
   color-scheme: light;
 
-  /* Types de cours */
-  --cm: #1B5FD6;   --cm-bg: #E8EFFB;
-  --td: #0B8A7E;   --td-bg: #E1F3F1;
-  --tp: #5A4FCF;   --tp-bg: #ECEBFB;
-  --exam: #E26F07; --exam-bg: #FFF0E2;
-  --proj: #2D6A8F; --proj-bg: #E4EEF4;
-  --other: #66758B; --other-bg: #EEF1F5;
+  /* Deux rayons : contrôles, puis panneaux et pilules du menu */
+  --r-sm: 10px;
+  --r-lg: 20px;
 
-  --r-lg: 14px;
-  --r-md: 10px;
-  --r-sm: 7px;
+  /* Une famille, six tailles, trois graisses (400, 500, 600) */
   --font: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-xs: 12px;               /* heures, rangs, compteurs, légendes */
+  --fs-sm: 14px;               /* méta, menu, liens, boutons */
+  --fs-md: 16px;               /* texte courant */
+  --fs-lg: 20px;               /* sujets, moyennes d'UE */
+  --fs-xl: 28px;               /* titres de section et de page */
+  --fs-display: clamp(44px, 4.8vw, 72px);   /* « Bonjour … » et la moyenne générale */
+  --fs-2xl: var(--fs-xl);      /* alias lus par les vues pas encore reprises */
+  --fs-3xl: var(--fs-display);
+
+  /* Espacements : base 4 px */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s20: 80px;
+  --side-w: 216px;
+  --rail-w: 344px;
+  --read: 680px;               /* colonne de lecture de l'accueil */
+  --content: 1160px;           /* largeur maximale des autres pages */
 }
 
-/* ── Thème sombre : data-theme="dark" sur <html> (choisi avec le bouton de la barre latérale) ── */
-:root[data-theme="dark"] { 
-    --ink: #E8EDF5; --ink-2: #C3CCDA; --muted: #9AA7BB;
-    --paper: #0D131C; --surface: #151D29; --line: #2A3649; --line-2: #1F2937;
-    --blue: #6FA0F5; --blue-ink: #B4CDFA; --blue-tint: #1B2C4B;
-    --orange: #FF9A3C; --orange-ink: #FFB873; --orange-tint: #3A2512;
-    --red: #F4857C; --red-tint: #3C1D1B;
-    --green: #52C490; --green-tint: #123223;
-    --cm: #7FA9F7; --cm-bg: #1B2C4B; --td: #3FC4B6; --td-bg: #11302D; --tp: #A29BF0; --tp-bg: #272447;
-    --exam: #FFA04D; --exam-bg: #3A2512; --proj: #6FB5DB; --proj-bg: #152C3B; --other: #9AA7BB; --other-bg: #1F2937;
-    --on-ink: #0D131C; --on-accent: #0D131C; --on-orange: #2B1500; --hover: #1A2331;
-    --err-bg: #2D1A19; --err-line: #5A2B28; --err-ink: #F4B1AB;
-    --skel: #263143; --border-hover: #3C4B63;
-    color-scheme: dark;
-   }
+/* ── Thème sombre : data-theme="dark" sur <html> (suit le système par défaut) ── */
+:root[data-theme="dark"] {
+  --paper: #0A0D1A; --surface: #141829; --ink: #EEF0FA; --muted: #A9B0CC; --line: #262B40;
+  --blue: #98AEFF; --orange: #FF9A3C; --red: #FF8B82;
+  --ink-2: #CDD2E8; --line-2: #1C2135; --track: #1D2236; --field: #656D90; --hover: #151A2C; --select: #1D2338;
+  --wash: rgba(10, 13, 26, .55);
+  --blue-ink: #C0CDFF; --blue-tint: #1E2750;
+  --orange-ink: #FFAE69; --orange-tint: #38240F; --red-tint: #3A1C1D; --green: #5FD3A0; --green-tint: #113124;
+  --on-accent: #0A0D1A; --on-ink: #0A0D1A;
+  --err-bg: #2A1719; --err-line: #582B2A; --err-ink: #F6B4AE;
+  --dot-idle: #4C5472; --veil: rgba(2, 4, 12, .68);
+  --shadow-pop: 0 24px 64px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .35);
+  --aurora-1: rgba(46, 79, 224, .58);
+  --aurora-2: rgba(122, 53, 214, .48);
+  --aurora-3: rgba(14, 140, 147, .40);
+  color-scheme: dark;
+}
+
+/* Palette des UE et des matières : OKLCH, même luminosité et même chroma, seule la teinte change.
+   Sept teintes à ~33° d'écart, de 130° à 330° : la zone 0–110° (rouge, orange, jaune) reste à l'erreur et à l'urgence.
+   Trois rôles : plein (barres, points, aplats), -ink (chiffres et texte, >= 4,5:1), -tint (fonds). Hex = repli calculé. */
+:root {
+  --t-bleu: #647EBC; --t-bleu-ink: #485C8B; --t-bleu-tint: #E0EAFE;
+  --t-violet: #8873B4; --t-violet-ink: #635385; --t-violet-tint: #ECE6FC;
+  --t-sarcelle: #0D9298; --t-sarcelle-ink: #076B6F; --t-sarcelle-tint: #D3F0F1;
+  --t-magenta: #A26A9D; --t-magenta-ink: #774C73; --t-magenta-tint: #F6E3F3;
+  --t-vert: #6C8C4A; --t-vert-ink: #4E6734; --t-vert-tint: #E3EED9;
+  --t-azur: #358AB2; --t-azur-ink: #256583; --t-azur-tint: #D7EEFA;
+  --t-emeraude: #3A9371; --t-emeraude-ink: #296C52; --t-emeraude-tint: #D8F0E5;
+}
+:root[data-theme="dark"] {
+  --t-bleu: #8CA9EE; --t-bleu-ink: #B5CAF9; --t-bleu-tint: #27324D;
+  --t-violet: #B39CE5; --t-violet-ink: #D0C1F3; --t-violet-tint: #362D49;
+  --t-sarcelle: #47BFC5; --t-sarcelle-ink: #93D9DC; --t-sarcelle-tint: #083A3D;
+  --t-magenta: #D192CA; --t-magenta-ink: #E5BBE1; --t-magenta-tint: #41293F;
+  --t-vert: #95B870; --t-vert-ink: #BCD4A4; --t-vert-tint: #2A381C;
+  --t-azur: #5FB6E2; --t-azur-ink: #9CD3F1; --t-azur-tint: #143748;
+  --t-emeraude: #64C09A; --t-emeraude-ink: #A0DABF; --t-emeraude-tint: #163B2C;
+}
+@supports (color: oklch(0 0 0)) {
+  :root {
+    --t-bleu: oklch(0.6 0.1 266); --t-bleu-ink: oklch(0.48 0.08 266); --t-bleu-tint: oklch(0.935 0.03 266);
+    --t-violet: oklch(0.6 0.1 298); --t-violet-ink: oklch(0.48 0.08 298); --t-violet-tint: oklch(0.935 0.03 298);
+    --t-sarcelle: oklch(0.6 0.1 200); --t-sarcelle-ink: oklch(0.48 0.08 200); --t-sarcelle-tint: oklch(0.935 0.03 200);
+    --t-magenta: oklch(0.6 0.1 330); --t-magenta-ink: oklch(0.48 0.08 330); --t-magenta-tint: oklch(0.935 0.03 330);
+    --t-vert: oklch(0.6 0.1 130); --t-vert-ink: oklch(0.48 0.08 130); --t-vert-tint: oklch(0.935 0.03 130);
+    --t-azur: oklch(0.6 0.1 232); --t-azur-ink: oklch(0.48 0.08 232); --t-azur-tint: oklch(0.935 0.03 232);
+    --t-emeraude: oklch(0.6 0.1 165); --t-emeraude-ink: oklch(0.48 0.08 165); --t-emeraude-tint: oklch(0.935 0.03 165);
+  }
+  :root[data-theme="dark"] {
+    --t-bleu: oklch(0.74 0.105 266); --t-bleu-ink: oklch(0.84 0.07 266); --t-bleu-tint: oklch(0.32 0.05 266);
+    --t-violet: oklch(0.74 0.105 298); --t-violet-ink: oklch(0.84 0.07 298); --t-violet-tint: oklch(0.32 0.05 298);
+    --t-sarcelle: oklch(0.74 0.105 200); --t-sarcelle-ink: oklch(0.84 0.07 200); --t-sarcelle-tint: oklch(0.32 0.05 200);
+    --t-magenta: oklch(0.74 0.105 330); --t-magenta-ink: oklch(0.84 0.07 330); --t-magenta-tint: oklch(0.32 0.05 330);
+    --t-vert: oklch(0.74 0.105 130); --t-vert-ink: oklch(0.84 0.07 130); --t-vert-tint: oklch(0.32 0.05 130);
+    --t-azur: oklch(0.74 0.105 232); --t-azur-ink: oklch(0.84 0.07 232); --t-azur-tint: oklch(0.32 0.05 232);
+    --t-emeraude: oklch(0.74 0.105 165); --t-emeraude-ink: oklch(0.84 0.07 165); --t-emeraude-tint: oklch(0.32 0.05 165);
+  }
+}
+
+/* Couleur à l'accueil, aux notes et au planning : dégradé du chiffre, verre, podium */
+:root {
+  --grad-a: #2748D8; --grad-b: #6F35C8;        /* moyenne générale : bleu vers violet de l'aurora, foncés (>= 6,6:1 sur blanc) */
+  --glass: 17%;                                /* part de la teinte de la matière dans un bloc de verre */
+  --reflet: rgba(255, 255, 255, .85);          /* filet d'1 px en haut du verre */
+  --podium-1: #F5C542; --podium-1-ink: #3D2B00;
+  --podium-2: #D5DAE2; --podium-2-ink: #1B2330;
+  --podium-3: #E2A77A; --podium-3-ink: #2B1606;
+}
+/* Aurora en voile, derrière la frise et la semaine (les variables d'aurora suivent le thème) */
+:root {
+  --aurora-voile:
+    radial-gradient(45% 70% at 15% 10%, color-mix(in srgb, var(--aurora-1) 30%, transparent), transparent 70%),
+    radial-gradient(40% 70% at 55% 0, color-mix(in srgb, var(--aurora-2) 26%, transparent), transparent 72%),
+    radial-gradient(40% 70% at 90% 30%, color-mix(in srgb, var(--aurora-3) 24%, transparent), transparent 70%);
+}
+:root[data-theme="dark"] {
+  --grad-a: #98AEFF; --grad-b: #C2A6FF;
+  --glass: 22%;
+  --reflet: rgba(255, 255, 255, .16);
+  --podium-1: rgba(245, 197, 66, .18); --podium-1-ink: #F7CF5C;
+  --podium-2: rgba(213, 218, 226, .16); --podium-2-ink: #DDE2EA;
+  --podium-3: rgba(226, 167, 122, .18); --podium-3-ink: #EDB48A;
+}

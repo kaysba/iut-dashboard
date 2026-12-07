@@ -1,7 +1,8 @@
 /* Vue : Planning (jour ou semaine). */
 import { errorBox, planning, skel } from "../core/api.js";
 import { addDays, cap, fDayMonth, fWeekday, hm, longDay, monday, sameDay, startOfDay } from "../core/dates.js";
-import { $, ICON, esc, main } from "../core/dom.js";
+import { $, esc, main } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { subjStyle, subjectOf } from "../core/subjects.js";
 import { evMeta, slots, strip } from "../components/strip.js";
 
@@ -22,9 +23,9 @@ export async function viewPlanning() {
           <button type="button" data-mode="day" aria-pressed="${mode === "day"}">Jour</button>
           <button type="button" data-mode="week" aria-pressed="${mode === "week"}">Semaine</button>
         </div>
-        <button class="btn icon" type="button" data-step="-1" aria-label="Précédent">${ICON.left}</button>
+        <button class="btn icon" type="button" data-step="-1" aria-label="Précédent">${icon("left")}</button>
         <button class="btn" type="button" data-step="0">Aujourd'hui</button>
-        <button class="btn icon" type="button" data-step="1" aria-label="Suivant">${ICON.right}</button>
+        <button class="btn icon" type="button" data-step="1" aria-label="Suivant">${icon("right")}</button>
       </div>
     </header>
     <div id="plan" class="panel">${skel(6)}</div>`;
@@ -37,12 +38,13 @@ export async function viewPlanning() {
   }));
 
   let evs;
-  try { evs = await planning(start, end); } catch (e) { $("#plan").outerHTML = errorBox(e, "Emploi du temps"); return; }
   const box = $("#plan");
+  try { evs = await planning(start, end); } catch (e) { if (box.isConnected) box.outerHTML = errorBox(e, "Emploi du temps"); return; }
+  if (!box.isConnected) return;   // page quittée ou semaine changée pendant le chargement
   if (mode === "day") {
     box.className = "day";
     box.innerHTML = evs.length ? `<div class="day-top"><h2>${evs.length} créneau${evs.length > 1 ? "x" : ""}</h2><span>de ${hm(evs[0].s)} à ${hm(evs[evs.length - 1].e)}</span></div>
-      ${strip(evs, start)}<div style="margin-top:18px">${slots(evs)}</div>` : '<div class="day-empty">Aucun cours ce jour-là.</div>';
+      ${strip(evs, start)}<div class="plan-slots">${slots(evs)}</div>` : '<div class="day-empty">Aucun cours ce jour-là.</div>';
     return;
   }
   const days = [];

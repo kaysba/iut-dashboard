@@ -4,7 +4,7 @@ import { $, esc, main } from "../core/dom.js";
 import { emit } from "../core/events.js";
 import { state } from "../core/state.js";
 
-export const brandHTML = '<div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>IUT Nice<small>BUT Informatique</small></span></div>';
+export const brandHTML = '<div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span translate="no">IUT Nice<small>BUT Informatique</small></span></div>';
 
 export function accountFields(me) {
   return `<label>Identifiant UniCA<input name="login" value="${esc(me.login || "")}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. ab123456" required></label>

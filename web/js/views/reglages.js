@@ -68,8 +68,8 @@ export async function viewSettings() {
       <div class="set-actions"><button class="btn" type="button" id="colors-reset">Couleurs par défaut</button></div>
       <details class="adv"><summary>Avancé : reconnaître les matières</summary>
         <p class="set-help">Chaque motif est une expression régulière, sans accents ni majuscules, comparée au nom du cours. La première qui correspond gagne.</p>
-        <div class="motifs">${matieres.map((m, i) => `<div class="motif-row"><input class="inp" data-nom="${i}" value="${esc(m.nom)}" aria-label="Nom affiché">
-          <input class="inp mono" data-motif="${i}" value="${esc(m.motif)}" spellcheck="false" aria-label="Motif de ${esc(m.nom)}"><span class="check bad" data-err="${i}"></span></div>`).join("")}</div>
+        <div class="motifs">${matieres.map((m, i) => `<div class="motif-row"><input class="inp" data-nom="${i}" value="${esc(m.nom)}" autocomplete="off" aria-label="Nom affiché">
+          <input class="inp mono" data-motif="${i}" value="${esc(m.motif)}" autocomplete="off" spellcheck="false" aria-label="Motif de ${esc(m.nom)}"><span class="check bad" data-err="${i}"></span></div>`).join("")}</div>
       </details>
     </section>
 
@@ -77,16 +77,16 @@ export async function viewSettings() {
       <div class="set-row"><span class="set-label">Thème</span><span class="set-val">
         <span class="seg" role="group" aria-label="Thème">${["system", "light", "dark"].map((t) => `<button type="button" data-theme="${t}" aria-pressed="${themeMode() === t}">${{ system: "Système", light: "Clair", dark: "Sombre" }[t]}</button>`).join("")}</span></span></div>
       <div class="set-row top"><label class="set-label" for="set-hidden">Cours à masquer</label>
-        <span class="set-val col"><textarea class="inp" id="set-hidden" rows="3" spellcheck="false" placeholder="Espace étudiants&#10;Bibliothèque">${esc((s.coursMasques || []).join("\n"))}</textarea>
+        <span class="set-val col"><textarea class="inp" id="set-hidden" rows="3" autocomplete="off" spellcheck="false" placeholder="Espace étudiants&#10;Bibliothèque">${esc((s.coursMasques || []).join("\n"))}</textarea>
         <span class="set-help">Un mot par ligne : les cours Moodle dont le nom contient ce mot sont masqués.</span></span></div>
     </section>
 
     <details class="panel set-sec adv-sec"><summary><h2>Avancé</h2></summary>
       <p class="set-help">Durée pendant laquelle le dashboard garde les données avant de les redemander (en minutes).</p>
       ${Object.entries(CACHE_LABELS).map(([k, label]) => `<div class="set-row"><label class="set-label" for="c-${k}">${label}</label>
-        <span class="set-val"><input class="inp num" id="c-${k}" type="number" min="0" max="1440" step="1" data-cache="${k}" value="${Math.round(((s.cache || {})[k] || 0) / 60)}"> min</span></div>`).join("")}
+        <span class="set-val"><input class="inp num" id="c-${k}" type="number" min="0" max="1440" step="1" autocomplete="off" data-cache="${k}" value="${Math.round(((s.cache || {})[k] || 0) / 60)}"> min</span></div>`).join("")}
       <div class="set-row"><label class="set-label" for="set-port">Port</label>
-        <span class="set-val"><input class="inp num" id="set-port" type="number" min="1024" max="65535" value="${esc(s.port || "")}">
+        <span class="set-val"><input class="inp num" id="set-port" type="number" min="1024" max="65535" autocomplete="off" value="${esc(s.port || "")}">
         <span class="set-help">Pris en compte au prochain lancement.${s.portActuel && s.port !== s.portActuel ? ` En ce moment : ${s.portActuel}.` : ""}</span></span></div>
     </details>
 

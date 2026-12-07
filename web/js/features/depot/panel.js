@@ -1,5 +1,6 @@
 /* Panneau de dépôt : formulaire, écran rouge de vérification, résultat. */
-import { $, esc, ICON } from "../../core/dom.js";
+import { $, esc } from "../../core/dom.js";
+import { icon } from "../../core/icons.js";
 import { fDate, hm, countdown } from "../../core/dates.js";
 import { store } from "../../core/api.js";
 import { emit } from "../../core/events.js";
@@ -33,7 +34,7 @@ function head(st) {
   return `<header class="dp-head"><div><h2 id="dp-title">${esc(a.name)}</h2>
     <p>${subjTag(subjectOf(a.course, a.courseShort), a.courseShort || a.course)}
     ${a.due ? `<span class="${late ? "dp-late" : ""}">date limite : ${esc(fDate.format(d))}, ${hm(d)} · ${esc(countdown(a.due))}</span>` : "<span>pas de date limite</span>"}</p></div>
-    <button class="btn icon" type="button" data-act="close" aria-label="Fermer"${st.busy ? " disabled" : ""}>${ICON.close}</button></header>`;
+    <button class="btn icon" type="button" data-act="close" aria-label="Fermer"${st.busy ? " disabled" : ""}>${icon("close")}</button></header>`;
 }
 
 const existing = (st) => st.depot.fichiers_actuels;
@@ -64,7 +65,7 @@ function renderForm(st) {
       <span class="dp-meta">${fmtSize(f.taille)}</span><a class="linkish" href="/api/file?u=${encodeURIComponent(f.url)}" target="_blank" rel="noopener">Télécharger</a>
       ${ex.length > 1 && d.remise_requise ? `<button class="btn ghost" type="button" data-act="del" data-i="${i}"${st.busy ? " disabled" : ""}>Retirer</button>` : ""}</li>`).join("")}</ul>` : ""}
     <div class="dp-zone" id="dp-zone" role="button" tabindex="0" aria-label="Glisser des fichiers ici ou choisir un fichier">
-      <p>${ICON.dl}<span>Glisse ${d.max_fichiers > 1 ? "tes fichiers" : "ton fichier"} ici</span></p>
+      <p>${icon("download")}<span>Glisse ${d.max_fichiers > 1 ? "tes fichiers" : "ton fichier"} ici</span></p>
       <button class="btn" type="button" data-act="pick"${st.busy ? " disabled" : ""}>Choisir ${d.max_fichiers > 1 ? "des fichiers" : "un fichier"}</button>
       <input type="file" id="dp-input" ${d.max_fichiers > 1 ? "multiple" : ""} accept="${esc(d.types.join(","))}" hidden></div>
     ${st.errs.length ? `<ul class="dp-errs" role="alert">${st.errs.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
@@ -87,7 +88,7 @@ function renderReview(st) {
   const d = st.depot, items = reviewItems(st);
   const late = a.due && a.due < Date.now() / 1000;
   const due = new Date(a.due * 1000);
-  return `<div class="dp-danger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17.2v.1"/></svg>
+  return `<div class="dp-danger">${icon("warn", 20)}
       <div><h2 id="dp-title">Tu es sûr de vouloir rendre ce devoir ?</h2><p>Après la remise, tu ne pourras peut-être plus modifier ton dépôt.</p></div></div>
     <div class="dp-body">
       <div class="dp-recap"><h3>${esc(a.name)}</h3>
@@ -98,7 +99,7 @@ function renderReview(st) {
       <ul class="dp-review">${items.length ? items.map((it, i) => `<li data-i="${i}"><div class="dp-row"><div class="dp-fi"><span class="dp-name">${esc(it.name)}</span>
         <span class="dp-meta">${fmtSize(it.size)} · ${esc(typeLabel(it.name))}${it.modified ? ` · modifié le ${esc(fmtWhen(it.modified))}` : ""}</span></div>
         <button class="btn" type="button" data-act="preview" data-i="${i}">Aperçu</button></div>
-        <ul class="dp-flags" id="fl-${i}">${flags(a, it).map((f) => `<li>${esc(f)}</li>`).join("")}</ul><div class="dp-zip" id="zip-${i}" hidden></div></li>`).join("")
+        <ul class="dp-flags" id="fl-${i}">${flags(a, it).map((f) => `<li>${icon("warn")}<span>${esc(f)}</span></li>`).join("")}</ul><div class="dp-zip" id="zip-${i}" hidden></div></li>`).join("")
         : '<li class="dp-meta">Aucun fichier : ce dépôt serait vide.</li>'}</ul>
       <div class="dp-checks">
         <label class="dp-check"><input type="checkbox" id="dp-verif"${st.verifie ? " checked" : ""}> <span>J'ai vérifié les fichiers que je rends.</span></label>

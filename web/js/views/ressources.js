@@ -1,11 +1,12 @@
 /* Vue : Ressources (documents des cours Moodle). */
 import { errorBox, resources, skel } from "../core/api.js";
 import { fDate } from "../core/dates.js";
-import { $, ICON, esc, main } from "../core/dom.js";
+import { $, esc, main } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { subjStyle, subjTag, subjectOf } from "../core/subjects.js";
 
 const res = { course: "all", q: "", cat: "Tout", group: "section" };
-const KIND_LABEL = { pdf: "PDF", slides: "PPT", doc: "DOC", sheet: "XLS", archive: "ZIP", code: "CODE", image: "IMG", file: "FICHIER", audio: "SON" };
+const KIND_LABEL = { pdf: "pdf", slides: "ppt", doc: "doc", sheet: "xls", archive: "zip", code: "code", image: "img", file: "fichier", audio: "son" };
 const CATS = ["Tout", "CM", "TD", "TP", "Examen", "Autre"];
 const CAT_LABEL = { Tout: "Tout", CM: "Cours", TD: "TD", TP: "TP", Examen: "Examens", Autre: "Autres" };
 const fresh = (it) => it.modified && Date.now() / 1000 - it.modified < 7 * 86400;
@@ -13,11 +14,11 @@ const size = (b) => b > 1e6 ? `${(b / 1e6).toFixed(1).replace(".", ",")} Mo` : `
 
 function extBadge(it) {
   if (KIND_LABEL[it.kind]) {
-    const ext = it.files[0]?.name?.split(".").pop()?.toUpperCase();
+    const ext = it.files[0]?.name?.split(".").pop()?.toLowerCase();
     const label = ext && ext.length <= 4 ? ext : KIND_LABEL[it.kind];
     return `<span class="ext k-${it.kind}">${esc(label)}</span>`;
   }
-  const ic = { link: ICON.link, folder: ICON.folder, page: ICON.page, assign: ICON.assign, quiz: ICON.quiz, forum: ICON.forum, video: ICON.video }[it.kind] || ICON.page;
+  const ic = icon({ link: "link", folder: "folder", page: "page", assign: "upload", quiz: "quiz", forum: "forum", video: "video" }[it.kind] || "page");
   return `<span class="ext round k-${it.kind}">${ic}</span>`;
 }
 
@@ -36,15 +37,17 @@ function itemRow(it, course, showCourse) {
   return `<div class="item">${extBadge(it)}
     <div><a class="item-name" href="${esc(openUrl)}" target="_blank" rel="noopener">${esc(it.name)}</a><div class="item-meta">${meta}</div></div>
     <div class="item-act">
-      ${file ? `<a class="btn ghost" href="/api/file?u=${encodeURIComponent(file.fileurl)}" title="Télécharger ${esc(file.name)}">${ICON.dl}<span class="sr">Télécharger</span></a>` : ""}
-      <a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener" title="Ouvrir sur Moodle">${ICON.ext}<span class="sr">Ouvrir sur Moodle</span></a>
+      ${file ? `<a class="btn ghost" href="/api/file?u=${encodeURIComponent(file.fileurl)}" title="Télécharger ${esc(file.name)}">${icon("download")}<span class="sr">Télécharger</span></a>` : ""}
+      <a class="btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener" title="Ouvrir sur Moodle">${icon("external")}<span class="sr">Ouvrir sur Moodle</span></a>
     </div></div>`;
 }
 
 export async function viewResources() {
   main.innerHTML = `<header class="head"><div><h1>Ressources</h1><p>Tous les documents de tes cours Moodle</p></div></header><div id="res">${skel(8)}</div>`;
   let courses;
-  try { courses = await resources(); } catch (e) { $("#res").innerHTML = errorBox(e, "Moodle"); return; }
+  const holder = $("#res");
+  try { courses = await resources(); } catch (e) { if (holder.isConnected) holder.innerHTML = errorBox(e, "Moodle"); return; }
+  if (!holder.isConnected) return;   // on a quitté la page pendant le chargement
   const params = new URLSearchParams(location.hash.split("?")[1] || "");
   if (params.has("cours") || params.has("cat")) {   // lien « Annales » : #/ressources?cours=R3.06&cat=Examen
     res.q = "";
@@ -96,13 +99,13 @@ function renderResources(courses) {
       <h2 class="res-title">${esc(current ? current.name : "Tous les cours")}</h2>
       <p class="res-sub">${shown.length} élément${shown.length > 1 ? "s" : ""}${current ? `. <a class="linkish" href="${esc(current.url)}" target="_blank" rel="noopener">Ouvrir le cours sur Moodle</a>` : ""}</p>
       <div class="res-tools">
-        <label class="search">${ICON.search}<input id="res-q" type="search" placeholder="Rechercher un document, un TD…" value="${esc(res.q)}" aria-label="Rechercher"></label>
+        <label class="search">${icon("search")}<input id="res-q" type="search" placeholder="Rechercher un document, un TD…" value="${esc(res.q)}" aria-label="Rechercher"></label>
         <div class="seg" role="group" aria-label="Regrouper par">
           <button type="button" data-group="section" aria-pressed="${res.group === "section"}">${all ? "Par cours" : "Par section"}</button>
           <button type="button" data-group="type" aria-pressed="${res.group === "type"}">Par type</button>
         </div>
       </div>
-      <div class="chips" style="margin-bottom:22px">${CATS.map((k) => `<button class="chip" type="button" data-cat="${k}" aria-pressed="${res.cat === k}">${CAT_LABEL[k]}<b>${counts[k]}</b></button>`).join("")}</div>
+      <div class="chips">${CATS.map((k) => `<button class="chip" type="button" data-cat="${k}" aria-pressed="${res.cat === k}">${CAT_LABEL[k]}<b>${counts[k]}</b></button>`).join("")}</div>
       ${groups.size ? [...groups].map(([name, list]) => `<div class="group"><h3>${esc(name)}<span>${list.length}</span></h3>
         <div class="items">${list.map((r) => itemRow(r.it, r.c, all && res.group === "type")).join("")}</div></div>`).join("")
         : '<div class="empty">Aucun document ne correspond. Essaie un autre filtre ou un autre mot.</div>'}

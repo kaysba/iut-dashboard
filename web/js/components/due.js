@@ -1,5 +1,6 @@
 /* Ligne de devoir (accueil, page Devoirs) et registre des devoirs affichés, lu par le panneau de dépôt. */
-import { esc, ICON } from "../core/dom.js";
+import { esc } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { fDate, fShortMonth, countdown } from "../core/dates.js";
 import { subjectOf, subjTag } from "../core/subjects.js";
 
@@ -36,8 +37,8 @@ export function dueRow(a) {
   const hot = late || soon ? " hot" : "";
   const action = done
     ? `<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">Voir le dépôt</a>`
-    : canDeposit(a) ? `<button class="btn${hot}" type="button" data-depot="${a.id}">${ICON.assign}Déposer</button>`
-    : `<a class="btn${hot}" href="${esc(a.submitUrl)}" target="_blank" rel="noopener">${ICON.assign}Déposer</a>`;
+    : canDeposit(a) ? `<button class="btn${hot}" type="button" data-depot="${a.id}">${icon("upload")}Déposer</button>`
+    : `<a class="btn${hot}" href="${esc(a.submitUrl)}" target="_blank" rel="noopener">${icon("upload")}Déposer</a>`;
   const closed = !done && a.depot && a.depot.fichiers && !a.depot.ouvert ? `<span class="due-closed">${esc(a.depot.raison_fermeture)}</span>` : "";
   return `<div class="due${done ? " done" : late ? " late" : soon ? " soon" : ""}">
     <div class="due-date">${d ? `<b>${d.getDate()}</b><span>${esc(fShortMonth.format(d))}</span>` : "<b>–</b>"}</div>

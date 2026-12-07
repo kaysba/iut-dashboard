@@ -1,5 +1,6 @@
 /* Ligne de mail, mail en grand (modale) et formulaire de connexion Outlook. */
-import { $, esc, ICON } from "../core/dom.js";
+import { $, esc } from "../core/dom.js";
+import { icon } from "../core/icons.js";
 import { ago, fDate, hm } from "../core/dates.js";
 import { store, toast } from "../core/api.js";
 import { state } from "../core/state.js";
@@ -10,7 +11,7 @@ export function mailRow(m) {
   const i = mailStore.push(m) - 1;
   return `<button type="button" class="mail${m.unread ? " unread" : ""}" data-mail="${i}">
     <i class="ud"></i><span class="mail-from">${esc(m.from)}</span><span class="mail-time">${esc(ago(m.date))}</span>
-    <span class="mail-subj">${esc(m.subject)}${m.attachment ? ICON.clip : ""}</span>
+    <span class="mail-subj">${esc(m.subject)}${m.attachment ? icon("clip") : ""}</span>
     <span class="mail-snip">${esc(m.snippet)}</span></button>`;
 }
 
@@ -24,8 +25,8 @@ function openMail(m) {
     html: `<header class="modal-head">
       <div><h2 id="mail-title">${esc(m.subject)}</h2>
         <p><b>${esc(m.from)}</b>${m.fromAddr && m.fromAddr !== m.from ? ` &lt;${esc(m.fromAddr)}&gt;` : ""}${d ? ` · ${esc(fDate.format(d))}, ${hm(d)}` : ""}${m.attachment ? " · pièce jointe" : ""}</p></div>
-      <a class="btn icon" href="${url}" target="_blank" rel="noopener" title="Ouvrir sur Outlook" aria-label="Ouvrir sur Outlook">${ICON.ext}</a>
-      <button class="btn icon" type="button" id="mail-close" aria-label="Fermer">${ICON.close}</button>
+      <a class="btn icon" href="${url}" target="_blank" rel="noopener" title="Ouvrir sur Outlook" aria-label="Ouvrir sur Outlook">${icon("external")}</a>
+      <button class="btn icon" type="button" id="mail-close" aria-label="Fermer">${icon("close")}</button>
     </header>
     <div class="modal-body">${esc(m.body || m.snippet || "(message vide)")}</div>`,
   });
@@ -52,7 +53,7 @@ export function mailConnect({ bare = false } = {}) {
     </ol>
     <form id="mail-form">
       <button class="btn primary" type="button" id="mail-login">Ouvrir la connexion Microsoft</button>
-      <input name="url" placeholder="Colle ici l'adresse copiée (https://localhost/?code=…)" aria-label="Adresse copiée" autocomplete="off">
+      <input name="url" placeholder="Colle ici l'adresse copiée (https://localhost/?code=…)" aria-label="Adresse copiée" autocomplete="off" spellcheck="false" inputmode="url">
       <button class="btn" type="submit">Valider</button>
     </form></div>`;
 }

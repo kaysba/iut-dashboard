@@ -1,23 +1,99 @@
-/* ── Accueil ──────────────────────────────────────────────── */
-.cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-.stack { display: grid; gap: 34px; align-content: start; min-width: 0; }
-.home-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* ── Accueil ──────────────────────────────────────────────
+   Une colonne de lecture centrée dans le contenu ; le rail Notes collé au bord droit de la fenêtre.
+   Ordre du document = ordre à l'écran sous 1200 px : en-tête, Notes, puis le reste. */
+.main:has(> .home-grid) { padding: 0; }
+.home-grid {
+  display: grid; min-height: 100vh;
+  grid-template-columns: minmax(0, 1fr) var(--rail-w); grid-template-rows: auto 1fr;
+  grid-template-areas: "head notes" "body notes";
+}
+.home-grid > .head, .home-body { width: 100%; max-width: calc(var(--read) + 2 * var(--s12)); margin: 0 auto; padding-inline: var(--s12); }
 
-@media (max-width: 1080px) {
-  .cols { grid-template-columns: 1fr; gap: 34px; }
+.home-grid > .head { grid-area: head; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--s4); padding-block: 96px var(--s20); text-align: center; }
+.home-grid > .head h1 { font-size: var(--fs-display); line-height: 1.05; letter-spacing: -0.04em; }
+.home-grid > .head p { max-width: 36ch; margin: var(--s4) auto 0; color: var(--ink); font-size: var(--fs-lg); line-height: 1.5; text-wrap: balance; }
+
+.home-body { grid-area: body; padding-bottom: var(--s20); }
+.home-body > section { margin-bottom: var(--s20); }
+.home-body .h2 { margin-bottom: var(--s4); }
+.home-body .h2 h2 { font-size: var(--fs-xl); letter-spacing: -0.025em; }
+
+/* ── Rail Notes ─────────────────────────────────────────── */
+.notes-col { grid-area: notes; min-width: 0; background: var(--wash); border-left: 1px solid var(--line); }
+.notes-col .notes-card { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: var(--s8); border: 0; }
+
+.nc-top h2 { margin: 0; font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.015em; }
+.nc-top span { display: block; color: var(--muted); font-size: var(--fs-xs); }
+.nc-avg { display: flex; flex-direction: column; align-items: center; margin-top: var(--s8); }
+.nc-avg > div { text-align: center; }
+.nc-avg .lbl { display: block; font-size: var(--fs-sm); color: var(--muted); }
+.nc-avg .big { display: block; font-size: var(--fs-display); line-height: 1.15; font-weight: 400; letter-spacing: -0.05em; }
+.nc-avg .big small { margin-left: var(--s1); font-size: var(--fs-sm); color: var(--muted); letter-spacing: 0; }
+/* La moyenne au-dessus de 10 prend le dégradé de l'aurora ; en dessous, elle garde l'orange ou le rouge */
+.nc-avg .big.g-ok {
+  background: linear-gradient(100deg, var(--grad-a) 20%, var(--grad-b) 80%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-@media (min-width: 1280px) {
-  .home-grid {
-    grid-template-columns: minmax(0, 1fr) 320px; column-gap: 32px; grid-template-rows: auto auto 1fr;
-    grid-template-areas: "head notes" "day notes" "cols notes";
-  }
-  .home-grid > .head { grid-area: head; }
-  .home-grid > .day { grid-area: day; }
-  .home-grid > .cols { grid-area: cols; grid-template-columns: minmax(0, 1fr); gap: 34px; }
-  .home-grid > .notes-col { grid-area: notes; margin: 0; }
-  .notes-col .notes-card { position: sticky; top: 34px; }
-  .notes-col { align-self: stretch; }
+@media (forced-colors: active) { .nc-avg .big.g-ok { background: none; color: CanvasText; } }
+.nc-bonus { margin: var(--s1) 0 0; text-align: center; font-size: var(--fs-xs); color: var(--muted); }
+
+.ue-list { display: grid; gap: var(--s6); margin: var(--s8) 0 var(--s6); }
+.ue-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "code name avg" "bar bar bar" "rank rank rank"; column-gap: var(--s2); align-items: baseline; }
+.ue-top { display: contents; }
+.ue-code { grid-area: code; font-size: var(--fs-xs); color: var(--muted); }
+.ue-name { grid-area: name; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ue-avg { grid-area: avg; font-size: var(--fs-lg); font-weight: 500; letter-spacing: -0.02em; }
+.ue-row .rank { grid-area: rank; justify-self: start; margin-top: var(--s1); }
+/* Barre : couleur selon le seuil (encre, orange de 8 à 10, rouge sous 8), repère à 10 et moyenne de la promo */
+.bar { grid-area: bar; position: relative; height: 8px; margin-top: var(--s1); border-radius: var(--r-sm); background: var(--line-2); }
+.bar i { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-sm); background: currentColor; transform-origin: left center; }
+.bar i.g-ok { background: linear-gradient(90deg, color-mix(in oklch, var(--u, var(--ink)) 40%, var(--u-tint, var(--ink))), var(--u, var(--ink))); }   /* teinte de l'UE, de la claire à la pleine */
+.bar .m10 { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ink); }
+.bar .mp { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; border: 2px solid var(--muted); background: var(--paper); }
+
+.nc-foot { display: flex; flex-direction: column; align-items: center; gap: var(--s1); }
+.nc-foot a { color: var(--blue); font-size: var(--fs-md); }
+.nc-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nc-legend { font-size: var(--fs-xs); color: var(--muted); }
+.nc-msg { margin: var(--s2) 0 0; color: var(--ink-2); }
+
+/* Seul mouvement à l'arrivée (une fois par session) : les barres se remplissent, la moyenne apparaît. 600 ms en tout. */
+.intro .bar i { animation: bar-fill 400ms cubic-bezier(.2, .7, .2, 1) both; }
+.intro .ue-row:nth-child(2) .bar i { animation-delay: 40ms; }
+.intro .ue-row:nth-child(3) .bar i { animation-delay: 80ms; }
+.intro .ue-row:nth-child(4) .bar i { animation-delay: 120ms; }
+.intro .ue-row:nth-child(5) .bar i { animation-delay: 160ms; }
+.intro .ue-row:nth-child(n+6) .bar i { animation-delay: 200ms; }
+.intro .nc-avg .big { animation: avg-in 500ms ease-out both; }
+@keyframes bar-fill { from { transform: scaleX(0); } }
+@keyframes avg-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* Notes demandant le mot de passe sur la page Notes (hors rail) */
+.notes-login.panel { border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s6); }
+
+/* Écran peu haut : le rail se resserre pour tenir sans défiler */
+@media (min-width: 1200px) and (max-height: 900px) {
+  .notes-col .notes-card { padding-block: var(--s6); }
+  .nc-avg { margin-top: var(--s2); }
+  .ue-list { gap: var(--s3); margin-block: var(--s4); }
 }
-@media (min-width: 1500px) {
-  .home-grid > .cols { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; }
+
+/* ── Sous 1200 px : les Notes passent en haut du contenu, sous l'en-tête ── */
+@media (max-width: 1199px) {
+  .home-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "notes" "body"; min-height: 0; }
+  .home-grid > .head { padding-block: var(--s12); }
+  .notes-col { width: calc(100% - 2 * var(--s12)); max-width: var(--read); margin: 0 auto var(--s20); border: 1px solid var(--line); border-radius: var(--r-lg); }
+  .notes-col .notes-card { position: static; max-height: none; padding: var(--s6); }
+  .nc-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+  .nc-avg { margin-top: var(--s4); }
+  .ue-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s6); margin-block: var(--s6); }
+}
+@media (max-width: 759px) {
+  .home-grid > .head, .home-body { padding-inline: var(--s4); }
+  .home-grid > .head { padding-block: var(--s8); }
+  .home-grid > .head p { font-size: var(--fs-md); }
+  .home-body > section { margin-bottom: var(--s12); }
+  .notes-col { width: calc(100% - 2 * var(--s4)); margin-bottom: var(--s12); }
+  .notes-col .notes-card { padding: var(--s4); }
+  .ue-list { column-gap: var(--s4); }
+  .ue-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "code code" "name avg" "bar bar" "rank rank"; }
 }
