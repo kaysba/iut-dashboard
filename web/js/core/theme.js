@@ -16,7 +16,6 @@ function applyTheme(mode) {
   try { if (mode === "system") localStorage.removeItem("theme"); else localStorage.setItem("theme", mode); } catch { /* stockage indisponible */ }
   document.documentElement.dataset.theme = mode === "system" ? (themeQuery.matches ? "dark" : "light") : mode;
   $("#theme-label").textContent = THEME_LABEL[mode];
-  $('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
 }
 
 export function setTheme(mode) {

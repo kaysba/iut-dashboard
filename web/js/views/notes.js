@@ -49,7 +49,7 @@ function notesSummary(r) {
       ${r.options.promo ? `<div class="sub">${promoText(s)}</div>` : ""}</div>`];
   if (s.ects_total != null) tiles.push(`<div class="panel n-tile"><span class="lbl">ECTS acquis</span><div class="val">${fmtInt(s.ects_acquis ?? 0)}<small> / ${fmtInt(s.ects_total)}</small></div></div>`);
   if (s.bonus) tiles.push(`<div class="panel n-tile"><span class="lbl">Bonus</span><div class="val">${s.bonus > 0 ? "+" : ""}${fmt(s.bonus)}</div></div>`);
-  if (s.absences) tiles.push(`<div class="panel n-tile"><span class="lbl">Absences</span><div class="val text">${esc(absText(s.absences))}</div></div>`);
+  if (s.absences) tiles.push(`<div class="panel n-tile"><span class="lbl">Absences</span><div class="val" style="font-size:20px">${esc(absText(s.absences))}</div></div>`);
   return `<div class="n-sum">${tiles.join("")}</div>`;
 }
 
@@ -73,13 +73,14 @@ function notesByUe(r, fresh) {
 }
 
 function notesByModule(r, fresh) {
+  const ueColor = Object.fromEntries(r.ues.map((u) => [u.code, u.couleur]));
   return r.modules.map((m) => `<section class="panel n-sec">
     <div class="n-sec-head"><div class="ttl"><span class="code">${esc(m.code)} · ${m.type === "sae" ? "SAÉ" : "Ressource"}</span><h2>${esc(m.titre)}</h2></div>
       <span class="avg">${slot(`mod:${m.code}`, m.moyenne)}</span>${rankPill(m.rang, m.total)}
       ${r.options.promo && promoText(m) ? `<div class="meta">${promoText(m)}</div>` : ""}
       ${simUi.on && moduleFige(m) ? `<p class="sim-note">${esc(figeRaison(m))} : la moyenne officielle de ce module est gardée, sans simulation.</p>` : ""}</div>
     ${m.evaluations.map((e) => {
-      const poids = Object.entries(e.poids).filter(([, v]) => v).map(([k, v]) => `<span><b>${esc(k)}</b> ×${fmtInt(v)}</span>`).join("");
+      const poids = Object.entries(e.poids).filter(([, v]) => v).map(([k, v]) => `<span style="color:color-mix(in srgb, ${esc(ueColor[k] || "#888")} 70%, var(--ink))"><b>${esc(k)}</b> ×${fmtInt(v)}</span>`).join("");
       const stats = r.options.promo && (e.min != null || e.moy != null || e.max != null) ? promoText(e) : "";
       const sim = simUi.on && !moduleFige(m);
       return `<div class="ev"><div class="t">${esc(e.titre)}${fresh.has(e.id) ? '<span class="new-tag">Nouveau</span>' : ""}
@@ -219,14 +220,11 @@ export async function viewNotes() {
   let d;
   try {
     d = await notesData();
-    if (!body.isConnected) return;   // on a quitté la page pendant le chargement
     if (notesUi.sem && !d.semestres.find((s) => s.id === notesUi.sem && !s.actuel)) notesUi.sem = null;
     if (notesUi.sem) d = await notesData(notesUi.sem);
-    if (!body.isConnected) return;
   } catch (e) {
-    if (!body.isConnected) return;
     if (e.code === "notes_login_required") {
-      body.innerHTML = `<div class="panel notes-card notes-login"><div class="nc-top"><h2>Notes</h2></div>${notesLoginForm()}</div>`;
+      body.innerHTML = `<div class="panel notes-card" style="max-width:420px"><div class="nc-top"><h2>Notes</h2></div>${notesLoginForm()}</div>`;
       bindNotesLogin(body, viewNotes);
     } else body.innerHTML = errorBox(e, "Notes");
     return;

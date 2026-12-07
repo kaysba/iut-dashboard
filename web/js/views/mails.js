@@ -7,10 +7,8 @@ import { bindMailConnect, mailConnect, mailRow } from "../components/mail.js";
 
 export async function viewMails() {
   main.innerHTML = `<header class="head"><div><h1>Mails</h1><p>${esc(state.me.mail)}</p></div><div class="toolbar" id="mail-tools"></div></header><div id="mails">${skel(8)}</div>`;
-  const holder = $("#mails");
   try {
     const m = await mailsData();
-    if (!holder.isConnected) return;
     state.webmail = m.webmail;
     $("#mail-tools").innerHTML = `<a class="btn" href="${esc(m.webmail)}" target="_blank" rel="noopener">${ICON.ext}Ouvrir Outlook</a>
       <button class="btn ghost" type="button" id="mail-out">Déconnecter</button>`;
@@ -20,11 +18,10 @@ export async function viewMails() {
       toast("Outlook déconnecté");
       viewMails();
     });
-    $("#mails").innerHTML = `<p class="mails-count">${m.unread} non lu${m.unread > 1 ? "s" : ""} dans la boîte de réception</p>
+    $("#mails").innerHTML = `<p style="margin:-10px 0 16px;color:var(--muted)">${m.unread} non lu${m.unread > 1 ? "s" : ""} dans la boîte de réception</p>
       <div class="panel mail-list mails-page">${m.messages.map(mailRow).join("") || '<div class="empty">Boîte de réception vide.</div>'}</div>`;
   } catch (e) {
-    const box = holder;
-    if (!box.isConnected) return;
+    const box = $("#mails");
     if (e.code === "mail_not_connected") {
       box.innerHTML = mailConnect();
       bindMailConnect(box, () => emit("data-changed", "mails"));

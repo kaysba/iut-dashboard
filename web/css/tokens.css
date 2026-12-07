@@ -6,30 +6,22 @@
   src: url(/fonts/schibsted-grotesk-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
-/* ── Tokens (docs/design.md) ─────────────────────────────
-   Huit jetons de base : fond, surface, encre, texte 2, texte 3, filet, accent, urgence.
-   Les autres en dérivent ou servent à un seul usage (danger, rangs, aurora, types de cours). */
+/* ── Tokens ─────────────────────────────────────────────── */
 :root {
-  /* Base */
-  --paper: #F5F6F8;           /* fond, menu latéral compris */
-  --surface: #FFFFFF;         /* carte Notes, modales, champs */
-  --ink: #0F1E33;             /* encre */
-  --ink-2: #3B4A60;           /* texte 2 : texte courant secondaire */
-  --muted: #5F6B7E;           /* texte 3 : méta, libellés (5,0:1 sur le fond) */
-  --line: #E1E5EB;            /* filet d'1 px (séparation, pas une bordure utile) */
-  --blue: #1B5FD6;            /* accent : liens, focus, sélection */
-  --orange: #F98012;          /* urgence (aplat seulement, texte dessus : --on-orange) */
-
-  /* Dérivés */
-  --line-2: #ECEFF3;          /* filet plus discret, fond des barres */
-  --field: #8A94A4;           /* bordure utile (champs) : 3:1 sur la surface */
-  --hover: #ECEFF3;           /* survol : léger changement de fond */
-  --select: #E8EBF0;          /* élément actif du menu */
+  --ink: #0F1E33;
+  --ink-2: #33435A;
+  --muted: #66758B;
+  --paper: #F2F4F8;
+  --surface: #FFFFFF;
+  --line: #DFE4EC;
+  --line-2: #EBEEF3;
+  --blue: #1B5FD6;
   --blue-ink: #0F3F96;
   --blue-tint: #E8EFFB;
-  --orange-ink: #A84D00;      /* urgence en texte */
+  --orange: #F98012;
+  --orange-ink: #A84D00;
   --orange-tint: #FFF0E2;
-  --red: #C8342B;             /* erreur, retard */
+  --red: #C8342B;
   --red-tint: #FCEBEA;
   --green: #1C7C54;
   --green-tint: #E5F4EC;
@@ -37,53 +29,38 @@
   --on-orange: #2B1500;       /* texte sur --orange (6,7:1) */
   --danger: #C62828; --on-danger: #FFFFFF;
   --on-ink: #FFFFFF;          /* texte sur fond --ink */
+  --hover: #FAFBFD;
   --err-bg: #FFF8F7; --err-line: #F2C7C3; --err-ink: #8A2620;
   --skel: #F7F8FB;
   --border-hover: #C2CBD8;
-  --dot-idle: #A7B0BD;
-  --veil: rgba(15, 30, 51, .45);   /* fond derrière les modales */
-  --shadow-pop: 0 18px 48px rgba(15, 30, 51, .22), 0 2px 6px rgba(15, 30, 51, .08);   /* modales et menus seulement */
-
-  /* Rangs : podium calme (fond teinté, texte foncé), puis bleu */
-  --rank1-bg: #FBEFC7; --rank1-ink: #5C4300;
-  --rank2-bg: #E8EBF0; --rank2-ink: #2E3746;
-  --rank3-bg: #F5E3D5; --rank3-ink: #6A3714;
-
-  /* Aurora : un seul halo, derrière l'accueil, la connexion et l'assistant */
-  --aurora-a: #1B5FD6; --aurora-b: #7B5CF0; --aurora-c: #F98012; --aurora-o: .09;
-
   color-scheme: light;
 
-  /* Rayons : deux valeurs, les contrôles plus petits que les panneaux */
-  --r-lg: 12px;               /* panneaux : carte Notes, modales */
-  --r-sm: 6px;                /* contrôles : boutons, champs, pastilles */
+  /* Types de cours */
+  --cm: #1B5FD6;   --cm-bg: #E8EFFB;
+  --td: #0B8A7E;   --td-bg: #E1F3F1;
+  --tp: #5A4FCF;   --tp-bg: #ECEBFB;
+  --exam: #E26F07; --exam-bg: #FFF0E2;
+  --proj: #2D6A8F; --proj-bg: #E4EEF4;
+  --other: #66758B; --other-bg: #EEF1F5;
 
-  /* Typographie : une famille, sept tailles, trois graisses (400, 500, 600) */
+  --r-lg: 14px;
+  --r-md: 10px;
+  --r-sm: 7px;
   --font: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 15px; --fs-lg: 17px; --fs-xl: 22px; --fs-2xl: 30px; --fs-3xl: 56px;
-
-  /* Espacements : base 4 px */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px;
-  --content: 1160px;          /* largeur maximale du contenu */
-  --side-w: 220px;
 }
 
-/* ── Thème sombre : data-theme="dark" sur <html> (suit le système par défaut) ── */
-:root[data-theme="dark"] {
-  --paper: #0D1219; --surface: #151B24; --ink: #E7ECF3; --ink-2: #B9C3D1; --muted: #8D99AB; --line: #252E3B;
-  --blue: #78A4F6; --orange: #FF9A3C;
-  --line-2: #1C2430; --field: #5D6878; --hover: #18202B; --select: #1F2834;
-  --blue-ink: #B4CDFA; --blue-tint: #1B2C4B;
-  --orange-ink: #FFB06B; --orange-tint: #3A2512;
-  --red: #F28A80; --red-tint: #3C1D1B;
-  --green: #52C490; --green-tint: #123223;
-  --on-ink: #0D1219; --on-accent: #0D1219; --on-orange: #2B1500;
-  --err-bg: #2D1A19; --err-line: #5A2B28; --err-ink: #F4B1AB;
-  --skel: #263143; --border-hover: #3C4B63; --dot-idle: #4C5868; --veil: rgba(3, 6, 10, .65);
-  --shadow-pop: 0 18px 48px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
-  --rank1-bg: #3A3014; --rank1-ink: #F2D27A;
-  --rank2-bg: #2A313C; --rank2-ink: #D3DAE4;
-  --rank3-bg: #3A2618; --rank3-ink: #E8B38C;
-  --aurora-o: .16;
-  color-scheme: dark;
-}
+/* ── Thème sombre : data-theme="dark" sur <html> (choisi avec le bouton de la barre latérale) ── */
+:root[data-theme="dark"] { 
+    --ink: #E8EDF5; --ink-2: #C3CCDA; --muted: #9AA7BB;
+    --paper: #0D131C; --surface: #151D29; --line: #2A3649; --line-2: #1F2937;
+    --blue: #6FA0F5; --blue-ink: #B4CDFA; --blue-tint: #1B2C4B;
+    --orange: #FF9A3C; --orange-ink: #FFB873; --orange-tint: #3A2512;
+    --red: #F4857C; --red-tint: #3C1D1B;
+    --green: #52C490; --green-tint: #123223;
+    --cm: #7FA9F7; --cm-bg: #1B2C4B; --td: #3FC4B6; --td-bg: #11302D; --tp: #A29BF0; --tp-bg: #272447;
+    --exam: #FFA04D; --exam-bg: #3A2512; --proj: #6FB5DB; --proj-bg: #152C3B; --other: #9AA7BB; --other-bg: #1F2937;
+    --on-ink: #0D131C; --on-accent: #0D131C; --on-orange: #2B1500; --hover: #1A2331;
+    --err-bg: #2D1A19; --err-line: #5A2B28; --err-ink: #F4B1AB;
+    --skel: #263143; --border-hover: #3C4B63;
+    color-scheme: dark;
+   }

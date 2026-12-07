@@ -37,13 +37,12 @@ export async function viewPlanning() {
   }));
 
   let evs;
+  try { evs = await planning(start, end); } catch (e) { $("#plan").outerHTML = errorBox(e, "Emploi du temps"); return; }
   const box = $("#plan");
-  try { evs = await planning(start, end); } catch (e) { if (box.isConnected) box.outerHTML = errorBox(e, "Emploi du temps"); return; }
-  if (!box.isConnected) return;   // page quittée ou semaine changée pendant le chargement
   if (mode === "day") {
     box.className = "day";
     box.innerHTML = evs.length ? `<div class="day-top"><h2>${evs.length} créneau${evs.length > 1 ? "x" : ""}</h2><span>de ${hm(evs[0].s)} à ${hm(evs[evs.length - 1].e)}</span></div>
-      ${strip(evs, start)}<div class="plan-slots">${slots(evs)}</div>` : '<div class="day-empty">Aucun cours ce jour-là.</div>';
+      ${strip(evs, start)}<div style="margin-top:18px">${slots(evs)}</div>` : '<div class="day-empty">Aucun cours ce jour-là.</div>';
     return;
   }
   const days = [];
